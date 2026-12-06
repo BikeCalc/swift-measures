@@ -20,7 +20,7 @@ matching factors and order their representations.
 
 ## Requirements
 
-- Swift 6.3+
+- Swift 6.4+
 
 Measures is written in Swift and avoids platform-specific APIs where possible.
 

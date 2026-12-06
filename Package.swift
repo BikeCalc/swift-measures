@@ -1,4 +1,4 @@
-// swift-tools-version:6.3
+// swift-tools-version:6.4
 
 import CompilerPluginSupport
 import PackageDescription
@@ -20,7 +20,7 @@ let package: Package = .init(
     dependencies: [
         .package(
             url: "https://github.com/bikecalc/swift-numerics-extended.git",
-            from: "3.5.0"
+            from: "3.6.0"
         ),
         .package(
             url: "https://github.com/swiftlang/swift-docc-plugin.git",

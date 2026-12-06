@@ -1,5 +1,5 @@
 {
-  "originHash" : "980aeb4902b60238622ea4681e3e8d2a30eddd961cf45b1812dc063967890465",
+  "originHash" : "73dc9ce6f4d747ebf7086ca5ef084089e5b6a671bd93cd032e95e475b64e8174",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bikecalc/swift-numerics-extended.git",
       "state" : {
-        "revision" : "118803fae754a5bafe8264c2a5eee17c0d5b17d0",
-        "version" : "3.5.0"
+        "revision" : "d98c73b864997d9b103246c3f0cdf18b41fa42a3",
+        "version" : "3.6.0"
       }
     },
     {

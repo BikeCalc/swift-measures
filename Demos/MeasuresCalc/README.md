@@ -13,7 +13,7 @@ two lengths produces an area and dividing a distance by a duration produces a sp
 These instructions are for macOS and build the demo from source. There is no prebuilt download at present.
 
 - A Mac with macOS 13 or later. Your chosen version of Xcode may require a newer macOS version.
-- Swift 6.3 or later and a compatible macOS SDK. The setup below uses Xcode to provide these development tools.
+- Swift 6.4 or later and a compatible macOS SDK. The setup below uses Xcode to provide these development tools.
 - An internet connection to download the repository and its dependencies.
 
 ## Installation
@@ -39,9 +39,9 @@ These instructions are for macOS and build the demo from source. There is no pre
    git --version
    ```
 
-   The first command should report Swift 6.3 or later. The second should display a Git version; Git downloads the source
+   The first command should report Swift 6.4 or later. The second should display a Git version; Git downloads the source
    code in the next step. If either command fails, complete the development-tool setup before continuing. If Swift is
-   older than 6.3, install an Xcode version that provides Swift 6.3 or later.
+   older than 6.4, install an Xcode version that provides Swift 6.4 or later.
 
 3. Download the repository and open its directory:
 
@@ -196,7 +196,7 @@ repeat the build from the demo directory with:
 xcrun --toolchain XcodeDefault swift build -c release --product measures-calc
 ```
 
-Xcode's toolchain must also satisfy the Swift 6.3 requirement. Once the build succeeds, continue with the installation
+Xcode's toolchain must also satisfy the Swift 6.4 requirement. Once the build succeeds, continue with the installation
 steps. Toolchain selection is only needed for building; the installed `measures-calc` command runs directly.
 
 ### Command Not Found
