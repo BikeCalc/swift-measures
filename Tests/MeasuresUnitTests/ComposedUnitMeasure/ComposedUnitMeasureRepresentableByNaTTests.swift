@@ -13,11 +13,6 @@ import Testing
 @Suite("ComposedUnit Measure RepresentableByNaT Tests")
 internal struct ComposedUnitMeasureRepresentableByNaTTests {
     internal init() {}
-
-    private func makeNaT<Value>() -> Value
-    where Value: RepresentableByNaT {
-        return .nat
-    }
 }
 
 // MARK: - Dimensionless
@@ -63,7 +58,7 @@ extension ComposedUnitMeasureRepresentableByNaTTests {
 extension ComposedUnitMeasureRepresentableByNaTTests {
     @Test("NaT is available through the protocol")
     internal func natIsAvailableThroughProtocol() {
-        let measure: Measure<ComposedUnit> = self.makeNaT()
+        let measure: Measure<ComposedUnit> = genericNaT()
         #expect(measure.isNaT == true)
         #expect(measure.value.isNaN == true)
         #expect(measure.unit.coefficient.isNaN == true)

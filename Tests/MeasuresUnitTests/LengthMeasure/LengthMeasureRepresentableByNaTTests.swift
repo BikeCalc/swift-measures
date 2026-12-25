@@ -13,11 +13,6 @@ import Testing
 @Suite("Length Measure RepresentableByNaT Tests")
 internal struct LengthMeasureRepresentableByNaTTests {
     internal init() {}
-
-    private func makeNaT<Value>() -> Value
-    where Value: RepresentableByNaT {
-        return .nat
-    }
 }
 
 // MARK: - Finite Values
@@ -51,7 +46,7 @@ extension LengthMeasureRepresentableByNaTTests {
 extension LengthMeasureRepresentableByNaTTests {
     @Test("NaT is available through the protocol")
     internal func natIsAvailableThroughProtocol() {
-        let measure: Measure<Length> = self.makeNaT()
+        let measure: Measure<Length> = genericNaT()
         #expect(measure.isNaT == true)
         #expect(measure.value.isNaN == true)
         #expect(measure.unit.coefficient.isNaN == true)
