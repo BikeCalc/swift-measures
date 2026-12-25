@@ -14,15 +14,17 @@ import Testing
 internal struct TemperatureMeasureInvertibleTests {
     internal init() {}
 
+    private static let reciprocalArguments: Array<(Measure<ThermodynamicTemperature>, Double?)> = [
+        (.init(0.0, .celsius), 1.0 / 273.15),
+        (.init(273.15, .kelvin), 1.0 / 273.15),
+        (.init(0.0, .kelvin), nil),
+        (.init(-273.15, .celsius), nil),
+        (.init(-1.0, .kelvin), -1.0)
+    ]
+
     @Test(
         "Reciprocal applies the temperature offset before inversion",
-        arguments: [
-            (.init(0.0, .celsius), 1.0 / 273.15),
-            (.init(273.15, .kelvin), 1.0 / 273.15),
-            (.init(0.0, .kelvin), nil),
-            (.init(-273.15, .celsius), nil),
-            (.init(-1.0, .kelvin), -1.0)
-        ] as Array<(Measure<ThermodynamicTemperature>, Double?)>
+        arguments: Self.reciprocalArguments
     )
     internal func reciprocalUsesCoherentTemperature(
         value: Measure<ThermodynamicTemperature>,
@@ -41,13 +43,7 @@ internal struct TemperatureMeasureInvertibleTests {
 
     @Test(
         "Is invertible",
-        arguments: [
-            (.init(0.0, .celsius), true),
-            (.init(273.15, .kelvin), true),
-            (.init(0.0, .kelvin), false),
-            (.init(-273.15, .celsius), false),
-            (.init(-1.0, .kelvin), true)
-        ] as Array<(Measure<ThermodynamicTemperature>, Bool)>
+        arguments: Self.reciprocalArguments.map { ($0.0, $0.1 != nil) }
     )
     internal func isInvertible(
         dividend: Measure<ThermodynamicTemperature>,

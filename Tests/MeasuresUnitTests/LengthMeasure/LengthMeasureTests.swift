@@ -52,13 +52,20 @@ internal struct LengthMeasureTests {
 // MARK: - Composition - NaT
 
 extension LengthMeasureTests {
+    private static let natLeftOperandArguments: Array<(Measure<Length>, Measure<Length>)> = [
+        (.nat, .init(1, .meter)),
+        (.nat, .nat),
+        (.invalid, .init(1, .meter))
+    ]
+
+    private static let natRightOperandArguments: Array<(Measure<Length>, Measure<Length>)> = [
+        (.init(1, .meter), .nat),
+        (.init(1, .meter), .invalid)
+    ]
+
     @Test(
         "Multiplying a NaT measure returns NaT",
-        arguments: [
-            (.nat, .init(1, .meter)),
-            (.nat, .nat),
-            (.invalid, .init(1, .meter))
-        ] as Array<(Measure<Length>, Measure<Length>)>
+        arguments: Self.natLeftOperandArguments
     )
     internal func multiplyingNaTMeasureReturnsNaT(
         multiplicand: Measure<Length>,
@@ -70,10 +77,7 @@ extension LengthMeasureTests {
 
     @Test(
         "Multiplying by a NaT measure returns NaT",
-        arguments: [
-            (.init(1, .meter), .nat),
-            (.init(1, .meter), .invalid)
-        ] as Array<(Measure<Length>, Measure<Length>)>
+        arguments: Self.natRightOperandArguments
     )
     internal func multiplyingByNaTMeasureReturnsNaT(
         multiplicand: Measure<Length>,
@@ -85,11 +89,7 @@ extension LengthMeasureTests {
 
     @Test(
         "Dividing a NaT measure returns NaT",
-        arguments: [
-            (.nat, .init(1, .meter)),
-            (.nat, .nat),
-            (.invalid, .init(1, .meter))
-        ] as Array<(Measure<Length>, Measure<Length>)>
+        arguments: Self.natLeftOperandArguments
     )
     internal func dividingNaTMeasureReturnsNaT(
         dividend: Measure<Length>,
@@ -101,10 +101,7 @@ extension LengthMeasureTests {
 
     @Test(
         "Dividing by a NaT measure returns NaT",
-        arguments: [
-            (.init(1, .meter), .nat),
-            (.init(1, .meter), .invalid)
-        ] as Array<(Measure<Length>, Measure<Length>)>
+        arguments: Self.natRightOperandArguments
     )
     internal func dividingByNaTMeasureReturnsNaT(
         dividend: Measure<Length>,

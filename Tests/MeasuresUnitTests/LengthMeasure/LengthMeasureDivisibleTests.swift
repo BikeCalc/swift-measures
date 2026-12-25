@@ -156,6 +156,20 @@ internal struct LengthMeasureDivisibleTests {
 // MARK: - NaT
 
 extension LengthMeasureDivisibleTests {
+    private static let natDividendArguments: Array<(Measure<Length>, Double)> = [
+        (.nat, 2.0),
+        (.init(Double.nan, .meter), 2.0),
+        (.init(Double.infinity, .meter), 2.0),
+        (.init(Double.negativeInfinity, .meter), 2.0),
+        (.invalid, 2.0)
+    ]
+
+    private static let nonfiniteDivisorArguments: Array<(Measure<Length>, Double)> = [
+        (.init(1, .meter), .nan),
+        (.init(1, .meter), .infinity),
+        (.init(1, .meter), -.infinity)
+    ]
+
     @Test(
         "NaT divisibility predicate returns false",
         arguments: [
@@ -173,13 +187,7 @@ extension LengthMeasureDivisibleTests {
 
     @Test(
         "Dividing NaT by a scalar returns NaT",
-        arguments: [
-            (.nat, 2.0),
-            (.init(Double.nan, .meter), 2.0),
-            (.init(Double.infinity, .meter), 2.0),
-            (.init(Double.negativeInfinity, .meter), 2.0),
-            (.invalid, 2.0)
-        ] as Array<(Measure<Length>, Double)>
+        arguments: Self.natDividendArguments
     )
     internal func dividingNaTByScalarReturnsNaT(
         dividend: Measure<Length>,
@@ -191,11 +199,7 @@ extension LengthMeasureDivisibleTests {
 
     @Test(
         "Dividing by a non-finite scalar returns NaT",
-        arguments: [
-            (.init(1, .meter), .nan),
-            (.init(1, .meter), .infinity),
-            (.init(1, .meter), -.infinity)
-        ] as Array<(Measure<Length>, Double)>
+        arguments: Self.nonfiniteDivisorArguments
     )
     internal func dividingByNonfiniteScalarReturnsNaT(
         dividend: Measure<Length>,
@@ -221,13 +225,7 @@ extension LengthMeasureDivisibleTests {
 
     @Test(
         "Remainder of NaT returns NaT",
-        arguments: [
-            (.nat, 2.0),
-            (.init(Double.nan, .meter), 2.0),
-            (.init(Double.infinity, .meter), 2.0),
-            (.init(Double.negativeInfinity, .meter), 2.0),
-            (.invalid, 2.0)
-        ] as Array<(Measure<Length>, Double)>
+        arguments: Self.natDividendArguments
     )
     internal func remainderOfNaTReturnsNaT(
         dividend: Measure<Length>,
@@ -239,11 +237,7 @@ extension LengthMeasureDivisibleTests {
 
     @Test(
         "Remainder with a non-finite divisor returns NaT",
-        arguments: [
-            (.init(1, .meter), .nan),
-            (.init(1, .meter), .infinity),
-            (.init(1, .meter), -.infinity)
-        ] as Array<(Measure<Length>, Double)>
+        arguments: Self.nonfiniteDivisorArguments
     )
     internal func remainderWithNonfiniteDivisorReturnsNaT(
         dividend: Measure<Length>,

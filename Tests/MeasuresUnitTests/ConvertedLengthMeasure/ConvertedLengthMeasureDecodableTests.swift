@@ -60,14 +60,16 @@ internal struct ConvertedLengthMeasureDecodableTests {
 // MARK: - NaT
 
 extension ConvertedLengthMeasureDecodableTests {
+    private static let nonfiniteJSONArguments: Array<String> = [
+        #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#,
+        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#,
+        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#,
+        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#
+    ]
+
     @Test(
         "Default JSON decoding rejects nonfinite strings",
-        arguments: [
-            #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#
-        ] as Array<String>
+        arguments: Self.nonfiniteJSONArguments
     )
     internal func defaultJSONDecodingRejectsNonfiniteStrings(json: String) throws {
         let data: Data = try #require(json.data(using: .utf8))
@@ -81,12 +83,7 @@ extension ConvertedLengthMeasureDecodableTests {
 
     @Test(
         "Configured JSON decoding produces the NaT sentinel",
-        arguments: [
-            #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#
-        ] as Array<String>
+        arguments: Self.nonfiniteJSONArguments
     )
     internal func configuredJSONDecodingPreservesNaT(json: String) throws {
         let data: Data = try #require(json.data(using: .utf8))

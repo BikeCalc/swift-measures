@@ -15,14 +15,16 @@ import Testing
 internal struct ComposedUnitMeasureInvertibleTests {
     internal init() {}
 
+    private static let reciprocalArguments: Array<(Measure<ComposedUnit>, Double)> = [
+        (.init(2.0, .meter), 0.5),
+        (.init(-2.0, .meter), -0.5),
+        (.init(200.0, .centimeter), 0.5),
+        (.init(-200.0, .centimeter), -0.5)
+    ]
+
     @Test(
         "Reciprocal",
-        arguments: [
-            (.init(2.0, .meter), 0.5),
-            (.init(-2.0, .meter), -0.5),
-            (.init(200.0, .centimeter), 0.5),
-            (.init(-200.0, .centimeter), -0.5)
-        ] as Array<(Measure<ComposedUnit>, Double)>
+        arguments: Self.reciprocalArguments
     )
     internal func reciprocal(
         value: Measure<ComposedUnit>,
@@ -38,12 +40,7 @@ internal struct ComposedUnitMeasureInvertibleTests {
 
     @Test(
         "Is invertible",
-        arguments: [
-            .init(2.0, .meter),
-            .init(-2.0, .meter),
-            .init(200.0, .centimeter),
-            .init(-200.0, .centimeter)
-        ] as Array<Measure<ComposedUnit>>
+        arguments: Self.reciprocalArguments.map { $0.0 }
     )
     internal func isInvertible(dividend: Measure<ComposedUnit>) {
         let result: Bool = dividend.isInvertible
@@ -106,12 +103,14 @@ extension ComposedUnitMeasureInvertibleTests {
 // MARK: - NaT
 
 extension ComposedUnitMeasureInvertibleTests {
+    private static let natArguments: Array<Measure<ComposedUnit>> = [
+        .nat,
+        .init(Double.nan, .meter)
+    ]
+
     @Test(
         "Reciprocal of NaT returns nil",
-        arguments: [
-            .nat,
-            .init(Double.nan, .meter)
-        ] as Array<Measure<ComposedUnit>>
+        arguments: Self.natArguments
     )
     internal func reciprocalOfNaTReturnsNil(value: Measure<ComposedUnit>) {
         #expect(value.reciprocal == nil)
@@ -119,10 +118,7 @@ extension ComposedUnitMeasureInvertibleTests {
 
     @Test(
         "NaT is not invertible",
-        arguments: [
-            .nat,
-            .init(Double.nan, .meter)
-        ] as Array<Measure<ComposedUnit>>
+        arguments: Self.natArguments
     )
     internal func natIsNotInvertible(value: Measure<ComposedUnit>) {
         #expect(value.isInvertible == false)

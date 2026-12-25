@@ -121,26 +121,28 @@ internal struct ConvertedComposedUnitMeasureDecodableTests {
 // MARK: - NaT
 
 extension ConvertedComposedUnitMeasureDecodableTests {
+    private static let nonfiniteJSONArguments: Array<String> = [
+        """
+        {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
+        "symbol":"NaT"}}],"value":"NaN"}
+        """,
+        """
+        {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+        "value":"NaN"}
+        """,
+        """
+        {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+        "value":"Infinity"}
+        """,
+        """
+        {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+        "value":"-Infinity"}
+        """
+    ]
+
     @Test(
         "Default JSON decoding rejects nonfinite strings",
-        arguments: [
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-            "symbol":"NaT"}}],"value":"NaN"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-            "value":"NaN"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-            "value":"Infinity"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-            "value":"-Infinity"}
-            """
-        ] as Array<String>
+        arguments: Self.nonfiniteJSONArguments
     )
     internal func defaultJSONDecodingRejectsNonfiniteStrings(json: String) throws {
         let data: Data = try #require(json.data(using: .utf8))
@@ -154,24 +156,7 @@ extension ConvertedComposedUnitMeasureDecodableTests {
 
     @Test(
         "Configured JSON decoding produces the NaT sentinel",
-        arguments: [
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-            "symbol":"NaT"}}],"value":"NaN"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-            "value":"NaN"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-            "value":"Infinity"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-            "value":"-Infinity"}
-            """
-        ] as Array<String>
+        arguments: Self.nonfiniteJSONArguments
     )
     internal func configuredJSONDecodingPreservesNaT(json: String) throws {
         let data: Data = try #require(json.data(using: .utf8))

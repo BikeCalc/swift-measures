@@ -14,14 +14,16 @@ import Testing
 internal struct LengthMeasureInvertibleTests {
     internal init() {}
 
+    private static let reciprocalArguments: Array<(Measure<Length>, Double)> = [
+        (.init(2.0, .meter), 0.5),
+        (.init(-2.0, .meter), -0.5),
+        (.init(200.0, .centimeter), 0.5),
+        (.init(-200.0, .centimeter), -0.5)
+    ]
+
     @Test(
         "Reciprocal",
-        arguments: [
-            (.init(2.0, .meter), 0.5),
-            (.init(-2.0, .meter), -0.5),
-            (.init(200.0, .centimeter), 0.5),
-            (.init(-200.0, .centimeter), -0.5)
-        ] as Array<(Measure<Length>, Double)>
+        arguments: Self.reciprocalArguments
     )
     internal func reciprocal(
         value: Measure<Length>,
@@ -37,12 +39,7 @@ internal struct LengthMeasureInvertibleTests {
 
     @Test(
         "Is invertible",
-        arguments: [
-            .init(2.0, .meter),
-            .init(-2.0, .meter),
-            .init(200.0, .centimeter),
-            .init(-200.0, .centimeter)
-        ] as Array<Measure<Length>>
+        arguments: Self.reciprocalArguments.map { $0.0 }
     )
     internal func isInvertible(dividend: Measure<Length>) {
         let result: Bool = dividend.isInvertible
@@ -53,12 +50,14 @@ internal struct LengthMeasureInvertibleTests {
 // MARK: - NaT
 
 extension LengthMeasureInvertibleTests {
+    private static let natArguments: Array<Measure<Length>> = [
+        .nat,
+        .init(Double.nan, .meter)
+    ]
+
     @Test(
         "Reciprocal of NaT returns nil",
-        arguments: [
-            .nat,
-            .init(Double.nan, .meter)
-        ] as Array<Measure<Length>>
+        arguments: Self.natArguments
     )
     internal func reciprocalOfNaTReturnsNil(value: Measure<Length>) {
         #expect(value.reciprocal == nil)
@@ -66,10 +65,7 @@ extension LengthMeasureInvertibleTests {
 
     @Test(
         "NaT is not invertible",
-        arguments: [
-            .nat,
-            .init(Double.nan, .meter)
-        ] as Array<Measure<Length>>
+        arguments: Self.natArguments
     )
     internal func natIsNotInvertible(value: Measure<Length>) {
         #expect(value.isInvertible == false)
