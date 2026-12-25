@@ -38,9 +38,11 @@ internal struct LengthMeasureValidatableTests {
             (.init(1, Length(coefficient: .infinity, symbol: "w")), false),
             (.init(1, Length(coefficient: .negativeInfinity, symbol: "w")), false),
             (.init(1, Length(coefficient: .nan, symbol: "w")), false),
+            (.init(1, Length(coefficient: .signalingNaN, symbol: "w")), false),
             (.init(1, Length(coefficient: 1, constant: .infinity, symbol: "w")), false),
             (.init(1, Length(coefficient: 1, constant: .negativeInfinity, symbol: "w")), false),
-            (.init(1, Length(coefficient: 1, constant: .nan, symbol: "w")), false)
+            (.init(1, Length(coefficient: 1, constant: .nan, symbol: "w")), false),
+            (.init(1, Length(coefficient: 1, constant: .signalingNaN, symbol: "w")), false)
         ] as Array<(Measure<Length>, Bool)>
     )
     internal func unitConversionParametersDetermineValidity(
@@ -60,7 +62,8 @@ extension LengthMeasureValidatableTests {
         arguments: [
             .infinity,
             .negativeInfinity,
-            .nan
+            .nan,
+            .signalingNaN
         ] as Array<Double>
     )
     internal func nonfiniteValuesMakeMeasuresInvalid(value: Double) {

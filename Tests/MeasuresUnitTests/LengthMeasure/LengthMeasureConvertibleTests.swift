@@ -74,6 +74,7 @@ extension LengthMeasureConvertibleTests {
         arguments: [
             .nat,
             .init(Double.nan, .meter),
+            .init(Double.signalingNaN, .meter),
             .init(Double.infinity, .meter),
             .init(Double.negativeInfinity, .meter),
             .invalid

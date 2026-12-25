@@ -52,7 +52,8 @@ internal struct LengthMeasureInvertibleTests {
 extension LengthMeasureInvertibleTests {
     private static let natArguments: Array<Measure<Length>> = [
         .nat,
-        .init(Double.nan, .meter)
+        .init(Double.nan, .meter),
+        .init(Double.signalingNaN, .meter)
     ]
 
     @Test(

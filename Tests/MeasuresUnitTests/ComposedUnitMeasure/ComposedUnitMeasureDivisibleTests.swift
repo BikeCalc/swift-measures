@@ -173,6 +173,7 @@ extension ComposedUnitMeasureDivisibleTests {
     private static let natDividendArguments: Array<(Measure<ComposedUnit>, Double)> = [
         (.nat, 2.0),
         (.init(Double.nan, .meter), 2.0),
+        (.init(Double.signalingNaN, .meter), 2.0),
         (.init(Double.infinity, .meter), 2.0),
         (.init(Double.negativeInfinity, .meter), 2.0),
         (.invalid, 2.0)
@@ -180,6 +181,7 @@ extension ComposedUnitMeasureDivisibleTests {
 
     private static let nonfiniteDivisorArguments: Array<(Measure<ComposedUnit>, Double)> = [
         (.init(1, .meter), .nan),
+        (.init(1, .meter), .signalingNaN),
         (.init(1, .meter), .infinity),
         (.init(1, .meter), -.infinity)
     ]

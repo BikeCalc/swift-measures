@@ -105,7 +105,8 @@ extension ComposedUnitMeasureInvertibleTests {
 extension ComposedUnitMeasureInvertibleTests {
     private static let natArguments: Array<Measure<ComposedUnit>> = [
         .nat,
-        .init(Double.nan, .meter)
+        .init(Double.nan, .meter),
+        .init(Double.signalingNaN, .meter)
     ]
 
     @Test(

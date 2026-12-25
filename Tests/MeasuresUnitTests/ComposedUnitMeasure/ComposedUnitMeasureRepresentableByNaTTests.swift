@@ -71,6 +71,7 @@ extension ComposedUnitMeasureRepresentableByNaTTests {
         "Nonfinite values are NaT",
         arguments: [
             .nan,
+            .signalingNaN,
             .infinity,
             .negativeInfinity
         ] as Array<Double>
@@ -84,12 +85,14 @@ extension ComposedUnitMeasureRepresentableByNaTTests {
         "Invalid conversion parameters are NaT",
         arguments: [
             (.nan, 0.0),
+            (.signalingNaN, 0.0),
             (.infinity, 0.0),
             (.negativeInfinity, 0.0),
             (0.0, 0.0),
             (-0.0, 0.0),
             (-1.0, 0.0),
             (1.0, .nan),
+            (1.0, .signalingNaN),
             (1.0, .infinity),
             (1.0, .negativeInfinity)
         ] as Array<(Double, Double)>

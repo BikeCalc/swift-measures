@@ -38,9 +38,11 @@ internal struct ComposedUnitMeasureValidatableTests {
             (.init(1, ComposedUnit(coefficient: .infinity, symbol: "w")), false),
             (.init(1, ComposedUnit(coefficient: .negativeInfinity, symbol: "w")), false),
             (.init(1, ComposedUnit(coefficient: .nan, symbol: "w")), false),
+            (.init(1, ComposedUnit(coefficient: .signalingNaN, symbol: "w")), false),
             (.init(1, ComposedUnit(coefficient: 1, constant: .infinity, symbol: "w")), false),
             (.init(1, ComposedUnit(coefficient: 1, constant: .negativeInfinity, symbol: "w")), false),
-            (.init(1, ComposedUnit(coefficient: 1, constant: .nan, symbol: "w")), false)
+            (.init(1, ComposedUnit(coefficient: 1, constant: .nan, symbol: "w")), false),
+            (.init(1, ComposedUnit(coefficient: 1, constant: .signalingNaN, symbol: "w")), false)
         ] as Array<(Measure<ComposedUnit>, Bool)>
     )
     internal func unitConversionParametersDetermineValidity(
@@ -62,9 +64,11 @@ internal struct ComposedUnitMeasureValidatableTests {
             (.infinity, 0.0, false),
             (.negativeInfinity, 0.0, false),
             (.nan, 0.0, false),
+            (.signalingNaN, 0.0, false),
             (1.0, .infinity, false),
             (1.0, .negativeInfinity, false),
-            (1.0, .nan, false)
+            (1.0, .nan, false),
+            (1.0, .signalingNaN, false)
         ] as Array<(Double, Double, Bool)>
     )
     internal func capturedUnitConversionParametersDetermineValidity(
@@ -91,7 +95,8 @@ extension ComposedUnitMeasureValidatableTests {
         arguments: [
             .infinity,
             .negativeInfinity,
-            .nan
+            .nan,
+            .signalingNaN
         ] as Array<Double>
     )
     internal func nonfiniteValuesMakeMeasuresInvalid(value: Double) {
