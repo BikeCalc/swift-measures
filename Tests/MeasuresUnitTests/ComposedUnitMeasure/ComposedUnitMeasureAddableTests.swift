@@ -92,12 +92,11 @@ internal struct ComposedUnitMeasureAddableTests {
 extension ComposedUnitMeasureAddableTests {
     @Test(
         "Addition is canonically commutative",
-        arguments: Self.additionArguments
+        arguments: Self.additionArguments.map { ($0.0, $0.1) }
     )
     internal func additionIsCanonicallyCommutative(
         augend: Measure<ComposedUnit>,
-        addend: Measure<ComposedUnit>.Addend,
-        sum _: Measure<ComposedUnit>
+        addend: Measure<ComposedUnit>.Addend
     ) {
         let result: Bool = (augend + addend).isCanonicallyEqual(to: addend + augend)
         #expect(result == true)

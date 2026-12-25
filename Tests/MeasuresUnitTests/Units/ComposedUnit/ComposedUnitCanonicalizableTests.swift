@@ -28,22 +28,10 @@ internal struct ComposedUnitCanonicalizableTests {
 
     @Test(
         "Is canonicalizable",
-        arguments: [
-            (.init(Time.second) * .meter * .meter, true),
-            (.meter * .init(Time.second) * .meter, true),
-            (.cancelledMeters, true),
-            (.meter, true),
-            (.dimensionless, true),
-            (.meter * .centimeter, true),
-            (.centimeter * .meter, true),
-            (.init(Time.second) * .meter, true)
-        ] as Array<(ComposedUnit, Bool)>
+        arguments: Self.canonicalizationArguments.map { $0.0 }
     )
-    internal func isCanonicalizable(
-        value: ComposedUnit,
-        expected: Bool
-    ) {
-        #expect(value.isCanonicalizable == expected)
+    internal func isCanonicalizable(value: ComposedUnit) {
+        #expect(value.isCanonicalizable == true)
     }
 
     @Test(
@@ -93,12 +81,7 @@ internal struct ComposedUnitCanonicalizableTests {
 
     @Test(
         "Canonicalization is idempotent",
-        arguments: [
-            .init(Time.second) * .meter * .meter,
-            .meter * .init(Time.second) * .meter,
-            .cancelledMeters,
-            .meter
-        ] as Array<ComposedUnit>
+        arguments: Self.canonicalizationArguments.map { $0.0 }
     )
     internal func canonicalizationIsIdempotent(value: ComposedUnit) {
         let result: ComposedUnit = value.canonicalized().canonicalized()

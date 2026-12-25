@@ -87,12 +87,11 @@ internal struct LengthMeasureSubtractableTests {
 extension LengthMeasureSubtractableTests {
     @Test(
         "Subtraction is not canonically commutative",
-        arguments: Self.subtractionArguments
+        arguments: Self.subtractionArguments.map { ($0.0, $0.1) }
     )
     internal func subtractionIsNotCanonicallyCommutative(
         minuend: Measure<Length>,
-        subtrahend: Measure<Length>.Subtrahend,
-        difference _: Measure<Length>
+        subtrahend: Measure<Length>.Subtrahend
     ) {
         let result: Bool = (minuend - subtrahend).isCanonicallyEqual(to: subtrahend - minuend)
         #expect(result == false)

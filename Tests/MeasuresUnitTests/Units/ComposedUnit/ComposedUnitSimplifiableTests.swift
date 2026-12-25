@@ -28,22 +28,10 @@ internal struct ComposedUnitSimplifiableTests {
 
     @Test(
         "Is simplifiable",
-        arguments: [
-            (.meter * .meter, true),
-            (.cancelledMeters, true),
-            ((.meter ** 3) / .meter, true),
-            (.init(Time.second) * .meter * .init(Time.second), true),
-            (.meter, true),
-            (.dimensionless, true),
-            (.meter * .centimeter, true),
-            (.init(Time.second) * .meter, true)
-        ] as Array<(ComposedUnit, Bool)>
+        arguments: Self.simplificationArguments.map { $0.0 }
     )
-    internal func isSimplifiable(
-        value: ComposedUnit,
-        expected: Bool
-    ) {
-        #expect(value.isSimplifiable == expected)
+    internal func isSimplifiable(value: ComposedUnit) {
+        #expect(value.isSimplifiable == true)
     }
 
     @Test(
@@ -93,12 +81,7 @@ internal struct ComposedUnitSimplifiableTests {
 
     @Test(
         "Simplification is idempotent",
-        arguments: [
-            .meter * .meter,
-            .cancelledMeters,
-            (.meter ** 3) / .meter,
-            .init(Time.second) * .meter * .init(Time.second)
-        ] as Array<ComposedUnit>
+        arguments: Self.simplificationArguments.map { $0.0 }
     )
     internal func simplificationIsIdempotent(value: ComposedUnit) {
         let result: ComposedUnit = value.simplified().simplified()

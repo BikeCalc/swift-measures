@@ -92,12 +92,11 @@ internal struct ComposedUnitMeasureSubtractableTests {
 extension ComposedUnitMeasureSubtractableTests {
     @Test(
         "Subtraction is not canonically commutative",
-        arguments: Self.subtractionArguments
+        arguments: Self.subtractionArguments.map { ($0.0, $0.1) }
     )
     internal func subtractionIsNotCanonicallyCommutative(
         minuend: Measure<ComposedUnit>,
-        subtrahend: Measure<ComposedUnit>.Subtrahend,
-        difference _: Measure<ComposedUnit>
+        subtrahend: Measure<ComposedUnit>.Subtrahend
     ) {
         let result: Bool = (minuend - subtrahend).isCanonicallyEqual(to: subtrahend - minuend)
         #expect(result == false)

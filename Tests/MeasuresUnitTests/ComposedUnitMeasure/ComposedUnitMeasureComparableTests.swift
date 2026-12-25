@@ -14,7 +14,7 @@ import Testing
 internal struct ComposedUnitMeasureComparableTests {
     internal init() {}
 
-    private static let comparisonArguments: [(Measure<ComposedUnit>, Measure<ComposedUnit>, Bool, Bool, Bool, Bool)] = [
+    private static let comparisonArguments: Array<ComparisonArgument<Measure<ComposedUnit>>> = [
         (.init(1, .meter), .init(1, .meter), false, true, false, true),
         (.init(1, .meter), .init(100, .centimeter), false, true, false, true),
         (.init(1, .meter), .init(2, .meter), true, true, false, false),
@@ -46,15 +46,12 @@ internal struct ComposedUnitMeasureComparableTests {
 
     @Test(
         "Is less than",
-        arguments: Self.comparisonArguments
+        arguments: Self.comparisonArguments.map { ($0.lhs, $0.rhs, $0.isLess) }
     )
     internal func isLessThan(
         lhs: Measure<ComposedUnit>,
         rhs: Measure<ComposedUnit>,
-        isLessExpected: Bool,
-        isLessThanOrEqualExpected _: Bool,
-        isGreaterExpected _: Bool,
-        isGreaterThanOrEqualExpected _: Bool
+        isLessExpected: Bool
     ) {
         let lessThanResult: Bool = lhs < rhs
         #expect(lessThanResult == isLessExpected)
@@ -64,15 +61,12 @@ internal struct ComposedUnitMeasureComparableTests {
 
     @Test(
         "Is less than or equal",
-        arguments: Self.comparisonArguments
+        arguments: Self.comparisonArguments.map { ($0.lhs, $0.rhs, $0.isLessThanOrEqual) }
     )
     internal func isLessThanOrEqualTo(
         lhs: Measure<ComposedUnit>,
         rhs: Measure<ComposedUnit>,
-        isLessExpected _: Bool,
-        isLessThanOrEqualExpected: Bool,
-        isGreaterExpected _: Bool,
-        isGreaterThanOrEqualExpected _: Bool
+        isLessThanOrEqualExpected: Bool
     ) {
         let lessThanOrEqualResult: Bool = lhs <= rhs
         #expect(lessThanOrEqualResult == isLessThanOrEqualExpected)
@@ -82,15 +76,12 @@ internal struct ComposedUnitMeasureComparableTests {
 
     @Test(
         "Is greater than",
-        arguments: Self.comparisonArguments
+        arguments: Self.comparisonArguments.map { ($0.lhs, $0.rhs, $0.isGreater) }
     )
     internal func isGreaterThan(
         lhs: Measure<ComposedUnit>,
         rhs: Measure<ComposedUnit>,
-        isLessExpected _: Bool,
-        isLessThanOrEqualExpected _: Bool,
-        isGreaterExpected: Bool,
-        isGreaterThanOrEqualExpected _: Bool
+        isGreaterExpected: Bool
     ) {
         let greaterThanResult: Bool = lhs > rhs
         #expect(greaterThanResult == isGreaterExpected)
@@ -100,14 +91,11 @@ internal struct ComposedUnitMeasureComparableTests {
 
     @Test(
         "Is greater than or equal",
-        arguments: Self.comparisonArguments
+        arguments: Self.comparisonArguments.map { ($0.lhs, $0.rhs, $0.isGreaterThanOrEqual) }
     )
     internal func isGreaterThanOrEqualTo(
         lhs: Measure<ComposedUnit>,
         rhs: Measure<ComposedUnit>,
-        isLessExpected _: Bool,
-        isLessThanOrEqualExpected _: Bool,
-        isGreaterExpected _: Bool,
         isGreaterThanOrEqualExpected: Bool
     ) {
         let greaterThanOrEqualResult: Bool = lhs >= rhs

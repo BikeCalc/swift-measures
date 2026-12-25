@@ -28,22 +28,10 @@ internal struct ComposedUnitNormalizableTests {
 
     @Test(
         "Is normalizable",
-        arguments: [
-            (.init(Time.second) * .meter, true),
-            (.meter * .centimeter, true),
-            (.meter * (.meter ** -1) * .meter, true),
-            (.meter, true),
-            (.dimensionless, true),
-            (.meter * .init(Time.second), true),
-            (.centimeter * .meter, true),
-            (.cancelledMeters, true)
-        ] as Array<(ComposedUnit, Bool)>
+        arguments: Self.normalizationArguments.map { $0.0 }
     )
-    internal func isNormalizable(
-        value: ComposedUnit,
-        expected: Bool
-    ) {
-        #expect(value.isNormalizable == expected)
+    internal func isNormalizable(value: ComposedUnit) {
+        #expect(value.isNormalizable == true)
     }
 
     @Test(
@@ -93,12 +81,7 @@ internal struct ComposedUnitNormalizableTests {
 
     @Test(
         "Normalization is idempotent",
-        arguments: [
-            .init(Time.second) * .meter,
-            .meter * .centimeter,
-            .meter * (.meter ** -1) * .meter,
-            .meter
-        ] as Array<ComposedUnit>
+        arguments: Self.normalizationArguments.map { $0.0 }
     )
     internal func normalizationIsIdempotent(value: ComposedUnit) {
         let result: ComposedUnit = value.normalized().normalized()

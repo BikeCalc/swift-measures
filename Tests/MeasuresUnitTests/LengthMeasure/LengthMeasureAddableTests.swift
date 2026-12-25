@@ -87,12 +87,11 @@ internal struct LengthMeasureAddableTests {
 extension LengthMeasureAddableTests {
     @Test(
         "Addition is canonically commutative",
-        arguments: Self.additionArguments
+        arguments: Self.additionArguments.map { ($0.0, $0.1) }
     )
     internal func additionIsCanonicallyCommutative(
         augend: Measure<Length>,
-        addend: Measure<Length>.Addend,
-        sum _: Measure<Length>
+        addend: Measure<Length>.Addend
     ) {
         let result: Bool = (augend + addend).isCanonicallyEqual(to: addend + augend)
         #expect(result == true)
