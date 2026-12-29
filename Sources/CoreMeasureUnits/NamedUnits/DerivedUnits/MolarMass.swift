@@ -51,7 +51,7 @@ public struct MolarMass {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The kilograms per mole unit of molar mass.
     public static let kilogramsPerMole: Self = .init(

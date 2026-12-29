@@ -11,8 +11,8 @@ import NumericsExtended
 /// A property wrapper that converts a measure whenever it is assigned.
 ///
 /// Pass a destination unit to keep the wrapped measure expressed in that unit. Defined units support `.base` as a
-/// destination. An explicit composed destination is also fixed: subsequent assignments must have a compatible
-/// dimension. For composed measures whose dimension may change, the coherent conversion policy resolves a destination
+/// destination. An explicit composite destination is also fixed: subsequent assignments must have a compatible
+/// dimension. For composite measures whose dimension may change, the coherent conversion policy resolves a destination
 /// for each assignment instead.
 ///
 /// Encoding stores only the wrapped measure. Decoding uses its stored unit as a fixed destination and does not restore

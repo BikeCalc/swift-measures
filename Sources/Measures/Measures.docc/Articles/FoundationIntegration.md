@@ -32,7 +32,7 @@ Default formatting follows the current locale. An explicit locale changes the nu
 symbol remains unchanged. A nonempty symbol is separated from the number by a nonbreaking space; an empty symbol
 produces only the formatted number.
 
-Formatting preserves the stored value and unit. It does not convert units, canonicalize composed units, or localize
+Formatting preserves the stored value and unit. It does not convert units, canonicalize composite units, or localize
 unit symbols. Convert or canonicalize a measure before formatting when a different representation is needed.
 
 Measures whose `isNaT` property is true produce `NaT` without a number or unit symbol. Other values are formatted even

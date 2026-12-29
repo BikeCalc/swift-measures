@@ -17,7 +17,7 @@
 
 - ``base``
 
-### Composed Units
+### Composite Units
 
 - ``meterPerSquareSecond``
 - ``footPerSquareSecond``

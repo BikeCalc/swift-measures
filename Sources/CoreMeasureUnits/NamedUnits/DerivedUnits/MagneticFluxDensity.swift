@@ -53,7 +53,7 @@ public struct MagneticFluxDensity {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The weber per square meter unit of magnetic flux density.
     public static let weberPerSquareMeter: Self = .init(

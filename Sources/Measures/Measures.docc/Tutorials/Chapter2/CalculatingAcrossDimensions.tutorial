@@ -1,13 +1,13 @@
 @Tutorial(time: 10) {
-    @Intro(title: "Calculating Composed Units") {
+    @Intro(title: "Calculating Composite Units") {
         Calculate a room's area and volume, return to the original length, and introduce property wrappers as you
         convert and canonicalize the results.
     }
 
     @Section(title: "Calculate area and volume") {
         @ContentAndMedia {
-            Calculate with lengths expressed in different units, inspect composed symbols, and use conversion and
-            canonicalization wrappers while following the round trip between defined and composed measures.
+            Calculate with lengths expressed in different units, inspect composite symbols, and use conversion and
+            canonicalization wrappers while following the round trip between defined and composite measures.
         }
 
         @Steps {
@@ -30,7 +30,7 @@
             }
 
             @Step {
-                Multiply the length by the width. The result is a `Measure<ComposedUnit>` whose dimension is area.
+                Multiply the length by the width. The result is a `Measure<CompositeUnit>` whose dimension is area.
                 Measure multiplication first converts each operand to its coherent SI unit.
 
                 @Code(name: "main.swift", file: "02-01-04.swift")
@@ -44,7 +44,7 @@
             }
 
             @Step {
-                Copy the area's unit into `areaUnit`. Canonicalization applies to a `ComposedUnit`, not to a `Measure`.
+                Copy the area's unit into `areaUnit`. Canonicalization applies to a `CompositeUnit`, not to a `Measure`.
 
                 @Code(name: "main.swift", file: "02-01-06.swift")
             }
@@ -78,7 +78,7 @@
             }
 
             @Step {
-                Convert the composed area to a defined area unit. Matching dimensions allow the result to become a
+                Convert the composite area to a defined area unit. Matching dimensions allow the result to become a
                 `Measure<Area>`.
 
                 @Code(name: "main.swift", file: "02-01-11.swift")
@@ -97,14 +97,14 @@
             }
 
             @Step {
-                Multiply the composed area by the height. The result still has the Swift type `Measure<ComposedUnit>`,
+                Multiply the composite area by the height. The result still has the Swift type `Measure<CompositeUnit>`,
                 but its dimension is now volume.
 
                 @Code(name: "main.swift", file: "02-01-14.swift")
             }
 
             @Step {
-                Print the composed volume before converting it. Multiplication converts the area to its coherent square-
+                Print the composite volume before converting it. Multiplication converts the area to its coherent square-
                 meter unit, then retains that factor alongside the height's meter factor.
 
                 @Code(name: "main.swift", file: "02-01-15.swift")
@@ -119,7 +119,7 @@
             @Step {
                 Add `@Converted(to: .coherent)` to `volume`. The earlier print now shows `30.0 m³`. Unlike the fixed
                 destination in chapter one, this policy selects the coherent unit for the assigned measure's dimension.
-                It converts the measure's value and unit; `@Canonicalized` only reorganizes a composed unit's factors.
+                It converts the measure's value and unit; `@Canonicalized` only reorganizes a composite unit's factors.
 
                 @Code(name: "main.swift", file: "02-01-17.swift")
             }
@@ -143,21 +143,21 @@
             }
 
             @Step {
-                Print the recovered composed area. Its symbol retains the cubic-meter factor and the inverse meter from
+                Print the recovered composite area. Its symbol retains the cubic-meter factor and the inverse meter from
                 division.
 
                 @Code(name: "main.swift", file: "02-01-21.swift")
             }
 
             @Step {
-                Compare the recovered area canonically with the original composed area. Their stored factors differ, but
+                Compare the recovered area canonically with the original composite area. Their stored factors differ, but
                 they represent the same quantity.
 
                 @Code(name: "main.swift", file: "02-01-22.swift")
             }
 
             @Step {
-                Convert the composed result to square meters and store it as `recoveredNamedArea`. The explicit
+                Convert the composite result to square meters and store it as `recoveredNamedArea`. The explicit
                 `Measure<Area>` type shows the return to a defined unit.
 
                 @Code(name: "main.swift", file: "02-01-23.swift")
@@ -184,13 +184,13 @@
             }
 
             @Step {
-                Print the composed length to inspect the square-meter and inverse-meter factors before conversion.
+                Print the composite length to inspect the square-meter and inverse-meter factors before conversion.
 
                 @Code(name: "main.swift", file: "02-01-27.swift")
             }
 
             @Step {
-                Compare the recovered composed length canonically with the original defined length. Canonical equality
+                Compare the recovered composite length canonically with the original defined length. Canonical equality
                 works across these different measure types because their dimensions and reference values match.
                 Reference values are compared exactly; floating-point rounding can affect equality in other examples.
 
@@ -198,7 +198,7 @@
             }
 
             @Step {
-                Convert the composed result to meters and store it as `recoveredNamedLength`. The explicit
+                Convert the composite result to meters and store it as `recoveredNamedLength`. The explicit
                 `Measure<Length>` type shows the return to a defined unit.
 
                 @Code(name: "main.swift", file: "02-01-29.swift")
@@ -218,7 +218,7 @@
             }
 
             @Step {
-                Raise the original length to the second power and store it as `squaredLength`. The result is a composed
+                Raise the original length to the second power and store it as `squaredLength`. The result is a composite
                 measure whose dimension is area.
 
                 @Code(name: "main.swift", file: "02-01-32.swift")
@@ -244,7 +244,7 @@
             }
 
             @Step {
-                Raise the original length to the third power and store it as `cubedLength`. The result is a composed
+                Raise the original length to the third power and store it as `cubedLength`. The result is a composite
                 measure whose dimension is volume.
 
                 @Code(name: "main.swift", file: "02-01-36.swift")

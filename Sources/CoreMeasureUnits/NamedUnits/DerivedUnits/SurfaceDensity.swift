@@ -51,7 +51,7 @@ public struct SurfaceDensity {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The pounds per square foot unit of surface density.
     public static let poundsPerSquareFoot: Self = .init(

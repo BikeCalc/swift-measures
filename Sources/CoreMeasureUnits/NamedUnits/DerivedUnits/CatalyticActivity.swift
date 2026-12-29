@@ -52,7 +52,7 @@ public struct CatalyticActivity {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The mole per second unit of catalytic activity.
     public static let molePerSecond: Self = .init(

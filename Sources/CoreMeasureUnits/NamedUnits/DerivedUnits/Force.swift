@@ -85,7 +85,7 @@ public struct Force {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The kilogram-meter per square second unit of force.
     public static let kilogramMeterPerSquareSecond: Self = .init(

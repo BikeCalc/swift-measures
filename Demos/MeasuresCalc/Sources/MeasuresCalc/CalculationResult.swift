@@ -11,7 +11,7 @@ import Measures
 /// A calculated measurement and its selected display representation.
 package struct CalculationResult {
     /// The measurement expressed in the selected display unit.
-    internal let measure: Measure<ComposedUnit>
+    internal let measure: Measure<CompositeUnit>
 
     /// The numeric value in the display unit.
     internal let value: Double
@@ -26,7 +26,7 @@ package struct CalculationResult {
     ///   - value: The numeric value to display.
     ///   - unit: The unit symbol to display, or an empty string for a scalar.
     internal init(
-        measure: Measure<ComposedUnit>,
+        measure: Measure<CompositeUnit>,
         value: Double,
         unit: String
     ) {

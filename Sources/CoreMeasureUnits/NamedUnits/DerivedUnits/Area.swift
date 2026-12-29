@@ -41,7 +41,7 @@ public struct Area {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The square mile unit of area.
     public static let squareMile: Self = .init(squaring: .mile)

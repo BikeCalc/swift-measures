@@ -18,12 +18,12 @@ internal struct ExpressionEvaluator {
     /// - Parameters:
     ///   - expression: The parsed expression to evaluate.
     ///   - variables: The measurements substituted for unknown identifiers.
-    /// - Returns: The resulting composed measurement.
+    /// - Returns: The resulting composite measurement.
     /// - Throws: A calculation error for unresolved identifiers, incompatible units, or invalid arithmetic.
     internal func evaluate(
         _ expression: Expression,
-        variables: Dictionary<String, Measure<ComposedUnit>> = [:]
-    ) throws(CalculationError) -> Measure<ComposedUnit> {
+        variables: Dictionary<String, Measure<CompositeUnit>> = [:]
+    ) throws(CalculationError) -> Measure<CompositeUnit> {
         do throws(CalculationError) {
             if self.isUnitExpression(expression) == true {
                 return try Measure(1, self.outputUnit(expression)).validated()
@@ -31,20 +31,20 @@ internal struct ExpressionEvaluator {
 
             switch expression.kind {
             case .number(let value):
-                let unit: ComposedUnit = Measure<ComposedUnit>.scalarUnit
-                let measure: Measure<ComposedUnit> = .init(value, unit)
+                let unit: CompositeUnit = Measure<CompositeUnit>.scalarUnit
+                let measure: Measure<CompositeUnit> = .init(value, unit)
                 return try measure.validated()
             case .unit(let unit):
-                let measure: Measure<ComposedUnit> = .init(1, unit.unit)
+                let measure: Measure<CompositeUnit> = .init(1, unit.unit)
                 return try measure.validated()
             case .variable(let name):
-                guard let measure: Measure<ComposedUnit> = variables[name] else {
+                guard let measure: Measure<CompositeUnit> = variables[name] else {
                     throw CalculationError.unknownIdentifier(name)
                 }
 
                 return measure
             case .unary(let operation, let operand):
-                let measure: Measure<ComposedUnit> = try self.evaluate(
+                let measure: Measure<CompositeUnit> = try self.evaluate(
                     operand,
                     variables: variables
                 )
@@ -55,7 +55,7 @@ internal struct ExpressionEvaluator {
 
                 return measure
             case .binary(let operation, let lhs, let rhs):
-                let left: Measure<ComposedUnit> = try self.evaluate(
+                let left: Measure<CompositeUnit> = try self.evaluate(
                     lhs,
                     variables: variables
                 )
@@ -64,13 +64,13 @@ internal struct ExpressionEvaluator {
                 if operation == .juxtapose, left.unit.dimension.isDimensionless == true,
                     self.isUnitExpression(rhs) == true
                 {
-                    let value: Double = left.converted(to: Measure<ComposedUnit>.scalarUnit).value
-                    let unit: ComposedUnit = try self.outputUnit(rhs)
-                    let measure: Measure<ComposedUnit> = .init(value, unit)
+                    let value: Double = left.converted(to: Measure<CompositeUnit>.scalarUnit).value
+                    let unit: CompositeUnit = try self.outputUnit(rhs)
+                    let measure: Measure<CompositeUnit> = .init(value, unit)
                     return try measure.validated()
                 }
 
-                let measure: Measure<ComposedUnit> = try self.evaluate(
+                let measure: Measure<CompositeUnit> = try self.evaluate(
                     rhs,
                     variables: variables
                 )
@@ -91,27 +91,27 @@ internal struct ExpressionEvaluator {
     /// Evaluates a unit expression without treating an offset as a multiplicative scale.
     ///
     /// - Parameter expression: An expression containing units, products, quotients, and integer powers.
-    /// - Returns: The composed destination unit.
+    /// - Returns: The composite destination unit.
     /// - Throws: A calculation error for invalid unit syntax, unsupported offset composition, or invalid conversion
     ///   values.
-    internal func outputUnit(_ expression: Expression) throws(CalculationError) -> ComposedUnit {
-        let unit: ComposedUnit
+    internal func outputUnit(_ expression: Expression) throws(CalculationError) -> CompositeUnit {
+        let unit: CompositeUnit
 
         switch expression.kind {
         case .unit(let token):
             unit = token.unit
         case .binary(let operation, let lhs, let rhs):
-            let left: ComposedUnit = try self.outputUnit(lhs)
+            let left: CompositeUnit = try self.outputUnit(lhs)
 
             switch operation {
             case .multiply, .juxtapose, .divide:
-                let right: ComposedUnit = try self.outputUnit(rhs)
+                let right: CompositeUnit = try self.outputUnit(rhs)
 
                 guard left.constant == 0, right.constant == 0 else {
                     throw CalculationError.offsetUnitComposition()
                 }
 
-                try Measure<ComposedUnit>.validateComposition(
+                try Measure<CompositeUnit>.validateComposition(
                     left,
                     right,
                     operation: operation
@@ -122,14 +122,14 @@ internal struct ExpressionEvaluator {
                     throw CalculationError.invalidOutputUnit()
                 }
 
-                let measure: Measure<ComposedUnit> = try self.evaluate(rhs)
+                let measure: Measure<CompositeUnit> = try self.evaluate(rhs)
                 let exponent: Int = try measure.exponent()
 
                 guard left.constant == 0 || exponent == 0 || exponent == 1 else {
                     throw CalculationError.offsetUnitComposition()
                 }
 
-                try Measure<ComposedUnit>.validatePower(
+                try Measure<CompositeUnit>.validatePower(
                     left,
                     exponent: exponent
                 )
@@ -141,7 +141,7 @@ internal struct ExpressionEvaluator {
             throw CalculationError.invalidOutputUnit()
         }
 
-        try Measure<ComposedUnit>.validateUnit(unit)
+        try Measure<CompositeUnit>.validateUnit(unit)
         return unit
     }
 

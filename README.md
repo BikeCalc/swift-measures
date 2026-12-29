@@ -13,9 +13,9 @@ area, volume, speed, force, energy, and electrical quantities.
 Applications can define domain-specific dimensions by creating a unit type that conforms to `Unit`. Values can then be
 represented with `Measure`, converted between compatible units, or converted automatically with `Converted`.
 
-`ComposedUnit` supports units whose physical dimensions are determined at runtime from the seven SI base quantities.
+`CompositeUnit` supports units whose physical dimensions are determined at runtime from the seven SI base quantities.
 Multiply, divide, or raise measures to integer powers to calculate across dimensions, then convert the result back to a
-compatible defined unit. Composed units preserve their factors. Use `canonicalized()` or `@Canonicalized` to combine
+compatible defined unit. Composite units preserve their factors. Use `canonicalized()` or `@Canonicalized` to combine
 matching factors and order their representations.
 
 ## Requirements
@@ -91,14 +91,14 @@ Measures is written in Swift and avoids platform-specific APIs where possible.
 
   Beyond the operations shown here, `Measure` also supports subtraction, division by a scalar, and comparisons.
 
-- Calculate across dimensions with `ComposedUnit`. Use `@Converted(to: .coherent)` to keep the result expressed in
+- Calculate across dimensions with `CompositeUnit`. Use `@Converted(to: .coherent)` to keep the result expressed in
   coherent SI units:
 
   ```swift
   let length: Measure<Length> = .init(4, .meter)
   let width: Measure<Length> = .init(300, .centimeter)
 
-  @Converted(to: .coherent) var area: Measure<ComposedUnit> = length * width
+  @Converted(to: .coherent) var area: Measure<CompositeUnit> = length * width
 
   print(area)
   // Prints "12.0 m²"

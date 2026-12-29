@@ -9,9 +9,9 @@
 import Measures
 
 extension Measure
-where UnitType == ComposedUnit {
+where UnitType == CompositeUnit {
     /// The dimensionless unit used for ordinary numbers and equation coefficients.
-    internal static var scalarUnit: ComposedUnit {
+    internal static var scalarUnit: CompositeUnit {
         return .init(Length.meter) ** 0
     }
 
@@ -53,7 +53,7 @@ where UnitType == ComposedUnit {
     /// - Parameters:
     ///   - operation: The binary operation to perform.
     ///   - rhs: The right-hand operand.
-    /// - Returns: The resulting composed measurement.
+    /// - Returns: The resulting composite measurement.
     /// - Throws: A calculation error for incompatible units, unsupported powers, invalid operands, or non-finite
     ///   results.
     internal func applying(
@@ -105,7 +105,7 @@ where UnitType == ComposedUnit {
     /// - Parameter unit: The unit to validate; its stored dimension arithmetic must already be representable.
     /// - Throws: A calculation error for a nonpositive or non-finite scale, non-finite offset, or excessive dimension
     ///   exponent.
-    internal static func validateUnit(_ unit: ComposedUnit) throws(CalculationError) {
+    internal static func validateUnit(_ unit: CompositeUnit) throws(CalculationError) {
         guard unit.coefficient.isFinite == true, unit.coefficient > 0, unit.constant.isFinite == true else {
             throw CalculationError.invalidUnitConversion()
         }
@@ -123,8 +123,8 @@ where UnitType == ComposedUnit {
     ///   - operation: Division subtracts exponents; multiplication and juxtaposition add them.
     /// - Throws: A calculation error for invalid input units or a resulting exponent outside -64 through 64.
     internal static func validateComposition(
-        _ lhs: ComposedUnit,
-        _ rhs: ComposedUnit,
+        _ lhs: CompositeUnit,
+        _ rhs: CompositeUnit,
         operation: OperatorToken
     ) throws(CalculationError) {
         try Self.validateUnit(lhs)
@@ -146,7 +146,7 @@ where UnitType == ComposedUnit {
     ///   - exponent: The integer exponent to apply.
     /// - Throws: A calculation error for an invalid unit or an input or resulting exponent outside -64 through 64.
     internal static func validatePower(
-        _ unit: ComposedUnit,
+        _ unit: CompositeUnit,
         exponent: Int
     ) throws(CalculationError) {
         try Self.validateUnit(unit)

@@ -21,13 +21,13 @@ where UnitType == Length {
 }
 
 extension Measure
-where UnitType == ComposedUnit {
+where UnitType == CompositeUnit {
     internal static var invalid: Self {
         let unit: Length = .init(
             coefficient: 0,
             constant: 0,
             symbol: "w"
         )
-        return .init(1, ComposedUnit(unit))
+        return .init(1, CompositeUnit(unit))
     }
 }

@@ -80,7 +80,7 @@ internal struct LengthMeasureRaisableTests {
         value: Double,
         dimension: Dimension
     ) {
-        let result: Measure<ComposedUnit> = base ** exponent
+        let result: Measure<CompositeUnit> = base ** exponent
         #expect(result.isNaT == false)
         #expect(result.value == value)
         #expect(result.unit.dimension == dimension)
@@ -98,7 +98,7 @@ internal struct LengthMeasureRaisableTests {
         value: Double,
         dimension: Dimension
     ) throws {
-        let result: Measure<ComposedUnit> = try base.raising(to: exponent)
+        let result: Measure<CompositeUnit> = try base.raising(to: exponent)
         #expect(result.isNaT == false)
         #expect(result.value == value)
         #expect(result.unit.dimension == dimension)
@@ -142,7 +142,7 @@ extension LengthMeasureRaisableTests {
         base: Measure<Length>,
         exponent: Int
     ) {
-        let result: Measure<ComposedUnit> = base ** exponent
+        let result: Measure<CompositeUnit> = base ** exponent
         #expect(result.isNaT == true)
     }
 }

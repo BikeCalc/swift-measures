@@ -24,9 +24,9 @@ internal struct UnitRegistryTests {
         #expect(calculator.supportedUnits.count == grouped.count)
 
         for definition in definitions {
-            let unit: ComposedUnit = definition.unit
+            let unit: CompositeUnit = definition.unit
             #expect(unit.symbol.isEmpty == false)
-            try Measure<ComposedUnit>.validateUnit(unit)
+            try Measure<CompositeUnit>.validateUnit(unit)
         }
     }
 }

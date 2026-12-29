@@ -84,7 +84,7 @@ public struct ElectricCharge {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The ampere hour unit of electric charge.
     public static let ampereHour: Self = .init(

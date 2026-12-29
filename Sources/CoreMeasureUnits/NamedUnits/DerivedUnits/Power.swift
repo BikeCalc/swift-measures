@@ -85,7 +85,7 @@ public struct Power {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The joule per second unit of power.
     public static let joulePerSecond: Self = .init(

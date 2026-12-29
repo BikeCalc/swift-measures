@@ -2,12 +2,12 @@ import Measures
 
 let length: Measure<Length> = .init(4, .meter)
 let width: Measure<Length> = .init(300, .centimeter)
-let area: Measure<ComposedUnit> = length * width
+let area: Measure<CompositeUnit> = length * width
 
 print(area)
 // Prints "12.0 m·m"
 
-@Canonicalized var areaUnit: ComposedUnit = area.unit
+@Canonicalized var areaUnit: CompositeUnit = area.unit
 
 print(areaUnit.symbol)
 // Prints "m²"
@@ -24,7 +24,7 @@ print(namedArea)
 // Prints "12.0 m²"
 
 let height: Measure<Length> = .init(2.5, .meter)
-let volume: Measure<ComposedUnit> = area * height
+let volume: Measure<CompositeUnit> = area * height
 
 print(volume)
 // Prints "30.0 m²·m"

@@ -52,7 +52,7 @@ public struct AbsorbedDose {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The joule per kilogram unit of absorbed dose.
     public static let joulePerKilogram: Self = .init(

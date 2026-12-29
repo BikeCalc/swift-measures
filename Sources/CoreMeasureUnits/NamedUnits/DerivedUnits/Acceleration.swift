@@ -82,7 +82,7 @@ public struct Acceleration {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The meter per square second unit of acceleration.
     public static let meterPerSquareSecond: Self = .init(

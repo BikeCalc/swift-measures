@@ -5,7 +5,7 @@ A command-line demo for evaluating expressions, converting units, and solving li
 ## Overview
 
 Measures Calc is a command-line demo of [Swift Measures](/README.md). Evaluate arithmetic expressions, convert between
-units, and solve linear equations with one unknown. Calculations across dimensions use composed units, so multiplying
+units, and solve linear equations with one unknown. Calculations across dimensions use composite units, so multiplying
 two lengths produces an area and dividing a distance by a duration produces a speed.
 
 ## Requirements

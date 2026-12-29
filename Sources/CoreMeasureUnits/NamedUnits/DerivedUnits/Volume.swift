@@ -42,7 +42,7 @@ public struct Volume {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The cubic mile unit of volume.
     public static let cubicMile: Self = .init(cubing: .mile)

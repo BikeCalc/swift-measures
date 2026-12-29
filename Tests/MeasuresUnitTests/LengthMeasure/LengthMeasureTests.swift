@@ -71,7 +71,7 @@ extension LengthMeasureTests {
         multiplicand: Measure<Length>,
         multiplier: Measure<Length>
     ) {
-        let result: Measure<ComposedUnit> = multiplicand * multiplier
+        let result: Measure<CompositeUnit> = multiplicand * multiplier
         #expect(result.isNaT == true)
     }
 
@@ -83,7 +83,7 @@ extension LengthMeasureTests {
         multiplicand: Measure<Length>,
         multiplier: Measure<Length>
     ) {
-        let result: Measure<ComposedUnit> = multiplicand * multiplier
+        let result: Measure<CompositeUnit> = multiplicand * multiplier
         #expect(result.isNaT == true)
     }
 
@@ -95,7 +95,7 @@ extension LengthMeasureTests {
         dividend: Measure<Length>,
         divisor: Measure<Length>
     ) {
-        let result: Measure<ComposedUnit> = dividend / divisor
+        let result: Measure<CompositeUnit> = dividend / divisor
         #expect(result.isNaT == true)
     }
 
@@ -107,7 +107,7 @@ extension LengthMeasureTests {
         dividend: Measure<Length>,
         divisor: Measure<Length>
     ) {
-        let result: Measure<ComposedUnit> = dividend / divisor
+        let result: Measure<CompositeUnit> = dividend / divisor
         #expect(result.isNaT == true)
     }
 }

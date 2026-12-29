@@ -13,7 +13,7 @@
         @TutorialReference(tutorial: "doc:CreatingACustomDimension")
     }
 
-    @Chapter(name: "Calculating Composed Units") {
+    @Chapter(name: "Calculating Composite Units") {
         @Image(
             source: "Chapter2Banner.png",
             alt: "The Swift Measures logo beside illustrations of measuring instruments."

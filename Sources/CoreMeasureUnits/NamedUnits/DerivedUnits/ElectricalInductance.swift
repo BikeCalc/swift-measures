@@ -54,7 +54,7 @@ public struct ElectricalInductance {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The weber per ampere unit of electrical inductance.
     public static let weberPerAmpere: Self = .init(

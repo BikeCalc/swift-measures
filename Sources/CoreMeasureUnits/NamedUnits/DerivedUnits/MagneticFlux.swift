@@ -86,7 +86,7 @@ public struct MagneticFlux {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The volt-second unit of magnetic flux.
     public static let voltSecond: Self = .init(

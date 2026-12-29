@@ -53,7 +53,7 @@ public struct Pressure {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The pounds per square inch unit of pressure.
     public static let poundsPerSquareInch: Self = .init(

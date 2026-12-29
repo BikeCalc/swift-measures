@@ -30,14 +30,14 @@ internal struct LinearEquationSolver {
     ///   - lhs: The parsed left side of the equation.
     ///   - rhs: The parsed right side of the equation.
     ///   - variable: The unknown identifier to solve for.
-    /// - Returns: The unique solution as a composed measurement.
+    /// - Returns: The unique solution as a composite measurement.
     /// - Throws: A calculation error for unsupported equations, incompatible dimensions, invalid arithmetic, or no
     ///   unique solution.
     internal func solve(
         lhs: Expression,
         rhs: Expression,
         variable: String
-    ) throws(CalculationError) -> Measure<ComposedUnit> {
+    ) throws(CalculationError) -> Measure<CompositeUnit> {
         guard self.units.symbols.contains(variable) == false,
             variable.isEmpty == false,
             variable.allSatisfy({ $0.isLetter }) == true
@@ -59,7 +59,7 @@ internal struct LinearEquationSolver {
         )
         let difference: LinearExpression = try left.adding(right.negated())
 
-        guard let coefficient: Measure<ComposedUnit> = difference.coefficient, coefficient.value != 0 else {
+        guard let coefficient: Measure<CompositeUnit> = difference.coefficient, coefficient.value != 0 else {
             let isIdentity: Bool = difference.constant == nil || difference.constant?.value == 0
 
             if isIdentity == true {
@@ -69,19 +69,19 @@ internal struct LinearEquationSolver {
             }
         }
 
-        let constant: Measure<ComposedUnit> =
+        let constant: Measure<CompositeUnit> =
             difference.constant
-            ?? Measure<ComposedUnit>(0, Measure<ComposedUnit>.scalarUnit)
-        let solution: Measure<ComposedUnit> = try constant.negated().applying(
+            ?? Measure<CompositeUnit>(0, Measure<CompositeUnit>.scalarUnit)
+        let solution: Measure<CompositeUnit> = try constant.negated().applying(
             .divide,
             to: coefficient
         )
         // Substitution validates the dimensions of the original equation, including canceled terms.
-        let resolvedLeft: Measure<ComposedUnit> = try self.evaluator.evaluate(
+        let resolvedLeft: Measure<CompositeUnit> = try self.evaluator.evaluate(
             lhs,
             variables: [variable: solution]
         )
-        let resolvedRight: Measure<ComposedUnit> = try self.evaluator.evaluate(
+        let resolvedRight: Measure<CompositeUnit> = try self.evaluator.evaluate(
             rhs,
             variables: [variable: solution]
         )
@@ -112,10 +112,10 @@ internal struct LinearEquationSolver {
             switch expression.kind {
             case .variable(let name)
             where name == variable:
-                let measure: Measure<ComposedUnit> = .init(1, Measure<ComposedUnit>.scalarUnit)
+                let measure: Measure<CompositeUnit> = .init(1, Measure<CompositeUnit>.scalarUnit)
                 return .init(coefficient: measure)
             case .number, .unit, .variable:
-                let measure: Measure<ComposedUnit> = try self.evaluator.evaluate(expression)
+                let measure: Measure<CompositeUnit> = try self.evaluator.evaluate(expression)
                 return .init(constant: measure)
             case .unary(let operation, let operand):
                 let value: LinearExpression = try self.linearize(
@@ -143,14 +143,14 @@ internal struct LinearEquationSolver {
                         throw CalculationError.unsupportedEquation()
                     }
 
-                    if let constant: Measure<ComposedUnit> = right.constant, right.coefficient == nil {
+                    if let constant: Measure<CompositeUnit> = right.constant, right.coefficient == nil {
                         return try left.scaled(
                             by: constant,
                             operation: .multiply
                         )
                     }
 
-                    if let constant: Measure<ComposedUnit> = left.constant, left.coefficient == nil {
+                    if let constant: Measure<CompositeUnit> = left.constant, left.coefficient == nil {
                         return try right.scaled(
                             by: constant,
                             operation: .multiply
@@ -159,7 +159,7 @@ internal struct LinearEquationSolver {
 
                     throw CalculationError.unsupportedEquation()
                 case .divide:
-                    guard right.coefficient == nil, let divisor: Measure<ComposedUnit> = right.constant else {
+                    guard right.coefficient == nil, let divisor: Measure<CompositeUnit> = right.constant else {
                         throw CalculationError.unsupportedEquation()
                     }
 
@@ -168,7 +168,7 @@ internal struct LinearEquationSolver {
                         operation: .divide
                     )
                 case .power:
-                    guard right.coefficient == nil, let exponent: Measure<ComposedUnit> = right.constant else {
+                    guard right.coefficient == nil, let exponent: Measure<CompositeUnit> = right.constant else {
                         throw CalculationError.unsupportedEquation()
                     }
 
@@ -180,11 +180,11 @@ internal struct LinearEquationSolver {
                         return left
                     }
 
-                    guard let base: Measure<ComposedUnit> = left.constant else {
+                    guard let base: Measure<CompositeUnit> = left.constant else {
                         throw CalculationError.unsupportedEquation()
                     }
 
-                    let measure: Measure<ComposedUnit> = try base.applying(
+                    let measure: Measure<CompositeUnit> = try base.applying(
                         .power,
                         to: exponent
                     )

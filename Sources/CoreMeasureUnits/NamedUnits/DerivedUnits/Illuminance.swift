@@ -52,7 +52,7 @@ public struct Illuminance {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The lumen per square meter unit of illuminance.
     public static let lumenPerSquareMeter: Self = .init(

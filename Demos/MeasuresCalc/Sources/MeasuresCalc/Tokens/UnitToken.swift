@@ -8,10 +8,10 @@
 
 import Measures
 
-/// A registered unit stored as a composed definition.
+/// A registered unit stored as a composite definition.
 internal struct UnitToken {
     /// The registered unit's scale, offset, symbol, and dimension.
-    internal let unit: ComposedUnit
+    internal let unit: CompositeUnit
 
     /// Creates a token from a defined unit that supports dimensional composition.
     ///

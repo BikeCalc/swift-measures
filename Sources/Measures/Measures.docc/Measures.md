@@ -11,9 +11,9 @@ area, volume, speed, force, energy, and electrical quantities.
 Applications can define domain-specific dimensions by creating a unit type that conforms to `Unit`. Values can then be
 represented with `Measure`, converted between compatible units, or converted automatically with `Converted`.
 
-`ComposedUnit` supports units whose physical dimensions are determined at runtime from the seven SI base quantities.
+`CompositeUnit` supports units whose physical dimensions are determined at runtime from the seven SI base quantities.
 Multiply, divide, or raise measures to integer powers to calculate across dimensions, then convert the result back to a
-compatible defined unit. Composed units preserve their factors. Use `canonicalized()` or `@Canonicalized` to combine
+compatible defined unit. Composite units preserve their factors. Use `canonicalized()` or `@Canonicalized` to combine
 matching factors and order their representations.
 
 ## Topics
@@ -56,7 +56,7 @@ matching factors and order their representations.
 ### Composing Units
 
 - ``/CoreMeasureTypes/Dimension``
-- ``/CoreMeasureUnits/ComposedUnit``
+- ``/CoreMeasureUnits/CompositeUnit``
 - ``/CoreMeasureUnits/CoreMeasureTypes/Measure``
 - ``/CoreMeasureUnits/CoreMeasureTypes/Converted``
 

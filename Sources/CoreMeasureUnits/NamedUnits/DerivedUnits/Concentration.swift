@@ -51,7 +51,7 @@ public struct Concentration {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The kilograms per cubic meter unit of concentration.
     public static let kilogramsPerCubicMeter: Self = .init(

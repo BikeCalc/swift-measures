@@ -102,7 +102,7 @@ public struct Energy {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The kilowatt year unit of energy.
     public static let kilowattYear: Self = .init(

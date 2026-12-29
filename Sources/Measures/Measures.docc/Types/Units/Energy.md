@@ -17,7 +17,7 @@
 
 - ``base``
 
-### Composed Units
+### Composite Units
 
 - ``kilowattYear``
 - ``kilowattHour``

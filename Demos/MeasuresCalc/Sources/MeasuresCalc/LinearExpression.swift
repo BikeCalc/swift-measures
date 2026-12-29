@@ -11,10 +11,10 @@ import Measures
 /// Represents a * x + b; an absent term is a symbolic zero without a dimension.
 internal struct LinearExpression {
     /// The measurement multiplying the unknown, or `nil` for an absent variable term.
-    internal let coefficient: Measure<ComposedUnit>?
+    internal let coefficient: Measure<CompositeUnit>?
 
     /// The additive measurement, or `nil` for an absent constant term.
-    internal let constant: Measure<ComposedUnit>?
+    internal let constant: Measure<CompositeUnit>?
 
     /// Creates a linear expression from its optional terms.
     ///
@@ -22,8 +22,8 @@ internal struct LinearExpression {
     ///   - coefficient: The term multiplying the unknown, or `nil` when absent.
     ///   - constant: The additive term, or `nil` when absent.
     internal init(
-        coefficient: Measure<ComposedUnit>? = nil,
-        constant: Measure<ComposedUnit>? = nil
+        coefficient: Measure<CompositeUnit>? = nil,
+        constant: Measure<CompositeUnit>? = nil
     ) {
         self.coefficient = coefficient
         self.constant = constant
@@ -66,7 +66,7 @@ internal struct LinearExpression {
     /// - Returns: The scaled linear expression.
     /// - Throws: A calculation error if scaling violates dimension limits or produces a non-finite result.
     internal func scaled(
-        by value: Measure<ComposedUnit>,
+        by value: Measure<CompositeUnit>,
         operation: OperatorToken
     ) throws(CalculationError) -> Self {
         return try Self(
@@ -89,9 +89,9 @@ internal struct LinearExpression {
     /// - Returns: The combined term, or `nil` when both terms are absent.
     /// - Throws: A calculation error if two present terms cannot be added.
     private static func add(
-        _ lhs: Measure<ComposedUnit>?,
-        _ rhs: Measure<ComposedUnit>?
-    ) throws(CalculationError) -> Measure<ComposedUnit>? {
+        _ lhs: Measure<CompositeUnit>?,
+        _ rhs: Measure<CompositeUnit>?
+    ) throws(CalculationError) -> Measure<CompositeUnit>? {
         guard let lhs else {
             return rhs
         }

@@ -81,7 +81,7 @@ public struct ElectricCurrent {
         )
     }
 
-    // MARK: Composed Units
+    // MARK: Composite Units
 
     /// The coulomb per second unit of electric current.
     public static let coulombPerSecond: Self = .init(

@@ -10,7 +10,7 @@ import NumericsExtended
 
 /// A numeric value paired with a unit.
 ///
-/// The generic unit type identifies the available unit definitions; a composed unit additionally carries
+/// The generic unit type identifies the available unit definitions; a composite unit additionally carries
 /// its physical dimension at runtime. Conversion preserves the represented quantity by applying
 /// the source and destination coefficients and constants.
 ///
@@ -24,11 +24,11 @@ import NumericsExtended
 ///
 /// The `Multipliable` conformance supports scalar multiplication for equatable unit types, preserving the unit and
 /// measure type. Multiplying two measures is provided by the composition layer for composable units; it converts both
-/// readings to coherent SI values and returns a measure with a composed unit.
+/// readings to coherent SI values and returns a measure with a composite unit.
 ///
 /// The `Divisible` conformance supports scalar division and remainder for equatable unit types. The composition layer
 /// provides division between measures and the `Invertible` conformance for composable units. A reciprocal uses a
-/// composed unit with inverted dimensions.
+/// composite unit with inverted dimensions.
 ///
 /// Absolute quantities and differences are not represented by distinct types. In particular, subtracting temperatures
 /// retains the left operand's temperature unit; the result does not acquire temperature-difference conversion
