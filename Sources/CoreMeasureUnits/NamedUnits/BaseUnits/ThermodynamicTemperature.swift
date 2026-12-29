@@ -14,15 +14,15 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "kelvin", symbol: "K")
 public struct ThermodynamicTemperature {
-    public let coefficient: Double
+    public let coefficient: Self.Value
 
-    public let constant: Double
+    public let constant: Self.Value
 
     public let symbol: String
 
     public init(
-        coefficient: Double,
-        constant: Double = 0,
+        coefficient: Self.Value,
+        constant: Self.Value = 0,
         symbol: String
     ) {
         self.coefficient = coefficient
@@ -32,7 +32,7 @@ public struct ThermodynamicTemperature {
 
     public let dimension: Dimension = .init(thermodynamicTemperature: 1)
 
-    public let validRange: ClosedRange<Double> = .zero ... .infinity
+    public let validRange: ClosedRange<Self.Value> = .zero ... .infinity
 
     // MARK: Customary and Imperial Units
 

@@ -14,15 +14,15 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "liter", symbol: "L", coefficient: 1e-3)
 public struct Volume {
-    public let coefficient: Double
+    public let coefficient: Self.Value
 
-    public let constant: Double
+    public let constant: Self.Value
 
     public let symbol: String
 
     public init(
-        coefficient: Double,
-        constant: Double = 0,
+        coefficient: Self.Value,
+        constant: Self.Value = 0,
         symbol: String
     ) {
         self.coefficient = coefficient

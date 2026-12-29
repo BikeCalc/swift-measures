@@ -10,8 +10,8 @@ import NumericsExtended
 
 /// A numeric value paired with a unit.
 ///
-/// Values are stored as `Double`. The generic unit type identifies the available unit definitions; a composed unit
-/// additionally carries its physical dimension at runtime. Conversion preserves the represented quantity by applying
+/// The generic unit type identifies the available unit definitions; a composed unit additionally carries
+/// its physical dimension at runtime. Conversion preserves the represented quantity by applying
 /// the source and destination coefficients and constants.
 ///
 /// Initialization, conversion, and arithmetic do not enforce the unit's valid range or clamp values to its bounds. Use
@@ -35,6 +35,9 @@ import NumericsExtended
 /// semantics.
 public struct Measure<UnitType>
 where UnitType: Unit {
+    /// The numeric type used for measurement values.
+    public typealias Value = UnitType.Value
+
     /// The keys used to encode and decode a measure.
     private enum CodingKeys: String, CodingKey {
         /// The value of the measure.
@@ -45,7 +48,7 @@ where UnitType: Unit {
     }
 
     /// The value of this measure.
-    public let value: Double
+    public let value: Self.Value
 
     /// The unit associated with this measure.
     public let unit: UnitType
@@ -103,9 +106,9 @@ where UnitType: Equatable {
             return .nat
         }
 
-        let lhsValue: Double = lhs.value
-        let rhsValue: Double = rhs.converted(to: lhs.unit).value
-        let newValue: Double = lhsValue + rhsValue
+        let lhsValue: Self.Value = lhs.value
+        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
+        let newValue: Self.Value = lhsValue + rhsValue
 
         guard newValue.isFinite == true else {
             return .nat
@@ -120,7 +123,7 @@ where UnitType: Equatable {
 extension Measure: ApproximatelyEquatable {
     public typealias AbsoluteTolerance = Self
 
-    public typealias RelativeTolerance = Double
+    public typealias RelativeTolerance = Self.Value
 
     /// Returns whether this value and another agree within either of the specified tolerances.
     ///
@@ -160,9 +163,9 @@ extension Measure: ApproximatelyEquatable {
             return false
         }
 
-        let lhsValue: Double = (self.value * self.unit.coefficient + self.unit.constant)
-        let rhsValue: Double = (other.value * other.unit.coefficient + other.unit.constant)
-        let toleranceValue: Double = absoluteTolerance.value * abs(absoluteTolerance.unit.coefficient)
+        let lhsValue: Self.Value = (self.value * self.unit.coefficient + self.unit.constant)
+        let rhsValue: Self.Value = (other.value * other.unit.coefficient + other.unit.constant)
+        let toleranceValue: Self.Value = absoluteTolerance.value * abs(absoluteTolerance.unit.coefficient)
 
         guard toleranceValue.isFinite == true, lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -172,9 +175,9 @@ extension Measure: ApproximatelyEquatable {
             return true
         }
 
-        let difference: Double = abs(lhsValue - rhsValue)
-        let scale: Double = max(abs(lhsValue), abs(rhsValue))
-        let bound: Double = max(toleranceValue, relativeTolerance * scale)
+        let difference: Self.Value = abs(lhsValue - rhsValue)
+        let scale: Self.Value = max(abs(lhsValue), abs(rhsValue))
+        let bound: Self.Value = max(toleranceValue, relativeTolerance * scale)
         return difference.isFinite == true && difference <= bound
     }
 }
@@ -208,8 +211,8 @@ extension Measure: CanonicallyEquatable {
             return false
         }
 
-        let lhsValue: Double = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Double = other.value * other.unit.coefficient + other.unit.constant
+        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
         return lhsValue.isFinite == true && rhsValue.isFinite == true && lhsValue == rhsValue
     }
 }
@@ -235,8 +238,8 @@ where UnitType: Equatable {
             return false
         }
 
-        let lhsValue: Double = lhs.value
-        let rhsValue: Double = rhs.converted(to: lhs.unit).value
+        let lhsValue: Self.Value = lhs.value
+        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
         return lhsValue < rhsValue
     }
 
@@ -257,8 +260,8 @@ where UnitType: Equatable {
             return false
         }
 
-        let lhsValue: Double = lhs.value
-        let rhsValue: Double = rhs.converted(to: lhs.unit).value
+        let lhsValue: Self.Value = lhs.value
+        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
         return lhsValue <= rhsValue
     }
 
@@ -279,8 +282,8 @@ where UnitType: Equatable {
             return false
         }
 
-        let lhsValue: Double = lhs.value
-        let rhsValue: Double = rhs.converted(to: lhs.unit).value
+        let lhsValue: Self.Value = lhs.value
+        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
         return lhsValue > rhsValue
     }
 
@@ -301,8 +304,8 @@ where UnitType: Equatable {
             return false
         }
 
-        let lhsValue: Double = lhs.value
-        let rhsValue: Double = rhs.converted(to: lhs.unit).value
+        let lhsValue: Self.Value = lhs.value
+        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
         return lhsValue >= rhsValue
     }
 }
@@ -345,8 +348,8 @@ extension Measure: Convertible {
             return .init(self.value, unit)
         }
 
-        let referenceValue: Double = self.value * self.unit.coefficient + self.unit.constant
-        let value: Double = (referenceValue - unit.constant) / unit.coefficient
+        let referenceValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let value: Self.Value = (referenceValue - unit.constant) / unit.coefficient
 
         guard value.isFinite == true else {
             return .nat
@@ -401,8 +404,8 @@ extension Measure: Decodable
 where UnitType: Decodable {
     public init(from decoder: Decoder) throws {
         let container: KeyedDecodingContainer<Self.CodingKeys> = try decoder.container(keyedBy: Self.CodingKeys.self)
-        let value: Double = try container.decode(
-            Double.self,
+        let value: Self.Value = try container.decode(
+            Self.Value.self,
             forKey: .value
         )
         let unit: UnitType = try container.decode(
@@ -417,11 +420,11 @@ where UnitType: Decodable {
 
 extension Measure: Divisible
 where UnitType: Equatable {
-    public typealias Divisor = Double
+    public typealias Divisor = Self.Value
 
     public typealias Quotient = Self
 
-    public typealias RemainderDivisor = Double
+    public typealias RemainderDivisor = Self.Value
 
     public typealias Remainder = Self
 
@@ -441,8 +444,8 @@ where UnitType: Equatable {
             return self.value.isDivisible(by: other.value)
         }
 
-        let lhsValue: Double = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Double = other.value * other.unit.coefficient + other.unit.constant
+        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
 
         guard lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -469,8 +472,8 @@ where UnitType: Equatable {
             return .nat
         }
 
-        let lhsValue: Double = lhs.value
-        let newValue: Double = lhsValue / rhs
+        let lhsValue: Self.Value = lhs.value
+        let newValue: Self.Value = lhsValue / rhs
 
         guard newValue.isFinite == true else {
             return .nat
@@ -496,8 +499,8 @@ where UnitType: Equatable {
             return .nat
         }
 
-        let lhsValue: Double = lhs.value
-        let newValue: Double = lhsValue.truncatingRemainder(dividingBy: rhs)
+        let lhsValue: Self.Value = lhs.value
+        let newValue: Self.Value = lhsValue.truncatingRemainder(dividingBy: rhs)
 
         guard newValue.isFinite == true else {
             return .nat
@@ -555,7 +558,7 @@ where UnitType: Hashable {
 
 extension Measure: Multipliable
 where UnitType: Equatable {
-    public typealias Multiplier = Double
+    public typealias Multiplier = Self.Value
 
     public typealias Product = Self
 
@@ -572,8 +575,8 @@ where UnitType: Equatable {
             return self.value.isMultiple(of: other.value)
         }
 
-        let lhsValue: Double = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Double = other.value * other.unit.coefficient + other.unit.constant
+        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
 
         guard lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -600,8 +603,8 @@ where UnitType: Equatable {
             return .nat
         }
 
-        let lhsValue: Double = lhs.value
-        let newValue: Double = lhsValue * rhs
+        let lhsValue: Self.Value = lhs.value
+        let newValue: Self.Value = lhsValue * rhs
 
         guard newValue.isFinite == true else {
             return .nat
@@ -628,7 +631,7 @@ extension Measure: RepresentableByNaT {
             symbol: "NaT"
         )
 
-        return .init(Double.nan, unit)
+        return .init(Self.Value.nan, unit)
     }
 }
 
@@ -664,9 +667,9 @@ where UnitType: Equatable {
             return .nat
         }
 
-        let lhsValue: Double = lhs.value
-        let rhsValue: Double = rhs.converted(to: lhs.unit).value
-        let newValue: Double = lhsValue - rhsValue
+        let lhsValue: Self.Value = lhs.value
+        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
+        let newValue: Self.Value = lhsValue - rhsValue
 
         guard newValue.isFinite == true else {
             return .nat
@@ -683,7 +686,7 @@ extension Measure: Validatable {
     public var isValid: Bool {
         /// A boolean value indicating whether this measure is within its dimension's valid range.
         var isWithinValidRange: Bool {
-            let baseValue: Double = self.value * self.unit.coefficient + self.unit.constant
+            let baseValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
 
             return self.unit.validRange.contains(baseValue)
         }

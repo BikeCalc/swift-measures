@@ -1,15 +1,15 @@
 import Measures
 
 struct DataTransferRate: Unit {
-    let coefficient: Double
+    let coefficient: Self.Value
 
-    let constant: Double
+    let constant: Self.Value
 
     let symbol: String
 
     init(
-        coefficient: Double,
-        constant: Double = 0,
+        coefficient: Self.Value,
+        constant: Self.Value = 0,
         symbol: String
     ) {
         self.coefficient = coefficient
@@ -21,7 +21,7 @@ struct DataTransferRate: Unit {
         memory: Memory,
         time: Time
     ) {
-        let coefficient: Double = memory.coefficient * (1 / time.coefficient)
+        let coefficient: Self.Value = memory.coefficient * (1 / time.coefficient)
         let symbol: String = memory.symbol + "/" + time.symbol
         self.init(
             coefficient: coefficient,
@@ -31,7 +31,7 @@ struct DataTransferRate: Unit {
 
     static let base: Self = .bitsPerSecond
 
-    let validRange: ClosedRange<Double> = .zero ... .infinity
+    let validRange: ClosedRange<Self.Value> = .zero ... .infinity
 
     static let gigabitsPerSecond: Self = .init(
         memory: .gigabit,

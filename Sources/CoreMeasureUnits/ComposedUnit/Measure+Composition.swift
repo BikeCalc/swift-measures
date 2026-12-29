@@ -41,8 +41,8 @@ where UnitType: ComposableUnit {
             return false
         }
 
-        let lhsValue: Double = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Double = other.value * other.unit.coefficient + other.unit.constant
+        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
         return lhsValue.isFinite == true && rhsValue.isFinite == true && lhsValue == rhsValue
     }
 }
@@ -87,8 +87,8 @@ where UnitType: ComposableUnit {
             return .init(self.value, unit)
         }
 
-        let referenceValue: Double = self.value * self.unit.coefficient + self.unit.constant
-        let value: Double = (referenceValue - unit.constant) / unit.coefficient
+        let referenceValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let value: Self.Value = (referenceValue - unit.constant) / unit.coefficient
 
         guard value.isFinite == true else {
             return .nat
@@ -107,7 +107,7 @@ where UnitType: ComposableUnit {
             return .nat
         }
 
-        let value: Double = self.value * self.unit.coefficient + self.unit.constant
+        let value: Self.Value = self.value * self.unit.coefficient + self.unit.constant
 
         guard value.isFinite == true else {
             return .nat
@@ -144,7 +144,7 @@ where UnitType: ComposableUnit {
             return .nat
         }
 
-        let value: Double = left.value / right.value
+        let value: Self.Value = left.value / right.value
 
         guard value.isFinite == true else {
             return .nat
@@ -218,13 +218,13 @@ where UnitType: ComposableUnit {
             return nil
         }
 
-        let value: Double = self.value * self.unit.coefficient + self.unit.constant
+        let value: Self.Value = self.value * self.unit.coefficient + self.unit.constant
 
         guard value.isFinite == true, value != 0 else {
             return nil
         }
 
-        let result: Double = 1 / value
+        let result: Self.Value = 1 / value
 
         guard result.isNormal == true else {
             return nil
@@ -283,7 +283,7 @@ where UnitType: ComposableUnit {
             return .nat
         }
 
-        let value: Double = left.value * right.value
+        let value: Self.Value = left.value * right.value
 
         guard value.isFinite == true else {
             return .nat
@@ -367,8 +367,8 @@ where UnitType: ComposableUnit & Equatable {
             return false
         }
 
-        let value: Double = self.value * self.unit.coefficient + self.unit.constant
-        let base: Double = other.value * other.unit.coefficient + other.unit.constant
+        let value: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let base: Self.Value = other.value * other.unit.coefficient + other.unit.constant
 
         guard value.isFinite == true, base.isFinite == true else {
             return false
@@ -411,7 +411,7 @@ where UnitType: ComposableUnit & Equatable {
             return false
         }
 
-        let power: Double = base ** exponent
+        let power: Self.Value = base ** exponent
         return power.isFinite == true && value == power
     }
 
@@ -436,7 +436,7 @@ where UnitType: ComposableUnit & Equatable {
             return .nat
         }
 
-        let value: Double = coherent.value ** rhs
+        let value: Self.Value = coherent.value ** rhs
 
         guard value.isFinite == true else {
             return .nat

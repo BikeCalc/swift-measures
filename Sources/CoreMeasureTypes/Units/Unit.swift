@@ -20,6 +20,9 @@ import NumericsExtended
 /// The default compatibility implementation accepts every instance of the same unit type. Types with dimensions that
 /// vary between instances must provide a compatibility check; `ComposableUnit` compares their dimensions.
 public protocol Unit {
+    /// The numeric type used for conversion coefficients, constants, and valid ranges.
+    typealias Value = Double
+
     /// Creates a new instance preserving the specified coefficient, constant, and symbol.
     ///
     /// Implementations must accept nonfinite parameters, including NaN, without rejecting or normalizing them.
@@ -30,26 +33,26 @@ public protocol Unit {
     ///   - constant: The constant.
     ///   - symbol: The symbol.
     init(
-        coefficient: Double,
-        constant: Double,
+        coefficient: Self.Value,
+        constant: Self.Value,
         symbol: String
     )
 
     /// The multiplicative scale relative to the reference unit.
     ///
     /// Valid conversions require a finite, strictly positive value.
-    var coefficient: Double { get }
+    var coefficient: Self.Value { get }
 
     /// The additive offset applied after scaling.
     ///
     /// Valid conversions require a finite value, which may be negative, zero, or positive.
-    var constant: Double { get }
+    var constant: Self.Value { get }
 
     /// The display symbol for this unit.
     var symbol: String { get }
 
     /// The valid value range on the reference scale.
-    var validRange: ClosedRange<Double> { get }
+    var validRange: ClosedRange<Self.Value> { get }
 
     /// Returns a boolean value indicating whether values can be converted between these units.
     ///
@@ -59,7 +62,7 @@ public protocol Unit {
 }
 
 extension Unit {
-    public var validRange: ClosedRange<Double> {
+    public var validRange: ClosedRange<Self.Value> {
         return .negativeInfinity ... .infinity
     }
 

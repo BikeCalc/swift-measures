@@ -25,13 +25,13 @@ where Self: Decodable {
         let container: KeyedDecodingContainer<UnitCodingKeys> = try decoder.container(
             keyedBy: UnitCodingKeys.self
         )
-        let coefficient: Double = try container.decode(
-            Double.self,
+        let coefficient: Self.Value = try container.decode(
+            Self.Value.self,
             forKey: .coefficient
         )
-        let constant: Double =
+        let constant: Self.Value =
             try container.decodeIfPresent(
-                Double.self,
+                Self.Value.self,
                 forKey: .constant
             ) ?? .zero
         let symbol: String = try container.decode(

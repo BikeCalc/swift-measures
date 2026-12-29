@@ -17,15 +17,15 @@ import NumericsExtended
 @MetricUnits(name: "bit", symbol: "b")
 @BinaryUnits(name: "bit", symbol: "b")
 public struct Memory {
-    public let coefficient: Double
+    public let coefficient: Self.Value
 
-    public let constant: Double
+    public let constant: Self.Value
 
     public let symbol: String
 
     public init(
-        coefficient: Double,
-        constant: Double = 0,
+        coefficient: Self.Value,
+        constant: Self.Value = 0,
         symbol: String
     ) {
         self.coefficient = coefficient

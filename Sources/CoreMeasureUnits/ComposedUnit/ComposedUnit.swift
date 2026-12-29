@@ -57,18 +57,18 @@ public struct ComposedUnit {
         internal let dimension: Dimension
 
         /// The multiplicative scale relative to the coherent SI reference.
-        internal let coefficient: Double
+        internal let coefficient: ComposedUnit.Value
 
         /// The additive offset applied after scaling.
-        internal let constant: Double
+        internal let constant: ComposedUnit.Value
 
         /// The original display label, preserved without parsing.
         internal let symbol: String
 
         /// Captures an explicit unit definition without interpreting its symbol.
         fileprivate init(
-            coefficient: Double,
-            constant: Double,
+            coefficient: ComposedUnit.Value,
+            constant: ComposedUnit.Value,
             symbol: String,
             dimension: Dimension
         ) {
@@ -98,11 +98,11 @@ public struct ComposedUnit {
                 keyedBy: Self.CodingKeys.self
             )
             self.coefficient = try container.decode(
-                Double.self,
+                ComposedUnit.Value.self,
                 forKey: .coefficient
             )
             self.constant = try container.decode(
-                Double.self,
+                ComposedUnit.Value.self,
                 forKey: .constant,
                 defaultValue: 0
             )
@@ -186,7 +186,7 @@ public struct ComposedUnit {
         }
 
         /// The unit's coefficient raised to this factor's exponent.
-        internal var raisedCoefficient: Double {
+        internal var raisedCoefficient: ComposedUnit.Value {
             return self.unit.coefficient ** self.exponent
         }
 
@@ -396,8 +396,8 @@ extension ComposedUnit: ComposableUnit {
     ///   - constant: The additive offset, defaulting to zero.
     ///   - symbol: The display label for the factor.
     public init(
-        coefficient: Double,
-        constant: Double = 0,
+        coefficient: Self.Value,
+        constant: Self.Value = 0,
         symbol: String
     ) {
         let unit: Self.AnyDefinedUnit = .init(
@@ -413,7 +413,7 @@ extension ComposedUnit: ComposableUnit {
     /// The product of the captured coefficients raised to their factor exponents.
     ///
     /// Evaluation follows stored factor order and may overflow or underflow.
-    public var coefficient: Double {
+    public var coefficient: Self.Value {
         return self.factors.reduce(1) { result, factor in
             // Coherent unit factors have scale one, regardless of their exponent.
             guard factor.unit.coefficient != 1 else {
@@ -425,7 +425,7 @@ extension ComposedUnit: ComposableUnit {
     }
 
     /// The offset of the single active factor, or zero for an offset-free composition.
-    public var constant: Double {
+    public var constant: Self.Value {
         guard let factor: Self.Factor = self.factors.first(where: { $0.exponent != 0 }), factor.exponent == 1 else {
             return 0
         }
@@ -451,7 +451,7 @@ extension ComposedUnit: ComposableUnit {
     ///
     /// Pure thermodynamic temperature requires a nonnegative value in kelvins. All other dimensions use the
     /// unrestricted range, including compositions containing temperature with other dimensions.
-    public var validRange: ClosedRange<Double> {
+    public var validRange: ClosedRange<Self.Value> {
         if self.dimension == Dimension(thermodynamicTemperature: 1) {
             return 0 ... .infinity
         } else {
