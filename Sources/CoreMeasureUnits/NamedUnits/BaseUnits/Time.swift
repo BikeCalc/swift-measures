@@ -159,6 +159,10 @@ extension Time: Comparable {}
 
 extension Time: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Time: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Time: DefinedUnit {

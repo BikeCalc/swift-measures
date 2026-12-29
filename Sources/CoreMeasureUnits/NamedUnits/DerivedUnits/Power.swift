@@ -118,6 +118,10 @@ extension Power: Comparable {}
 
 extension Power: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Power: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Power: DefinedUnit {

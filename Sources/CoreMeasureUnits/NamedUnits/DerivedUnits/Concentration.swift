@@ -88,6 +88,10 @@ extension Concentration: Comparable {}
 
 extension Concentration: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Concentration: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Concentration: DefinedUnit {

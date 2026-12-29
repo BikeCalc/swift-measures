@@ -88,6 +88,10 @@ extension SurfaceDensity: Comparable {}
 
 extension SurfaceDensity: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension SurfaceDensity: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension SurfaceDensity: DefinedUnit {

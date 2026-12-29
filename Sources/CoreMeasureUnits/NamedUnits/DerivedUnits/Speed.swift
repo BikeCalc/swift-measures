@@ -126,6 +126,10 @@ extension Speed: Comparable {}
 
 extension Speed: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Speed: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Speed: DefinedUnit {

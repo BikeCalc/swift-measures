@@ -111,6 +111,10 @@ extension MagneticFlux: Comparable {}
 
 extension MagneticFlux: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension MagneticFlux: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension MagneticFlux: DefinedUnit {

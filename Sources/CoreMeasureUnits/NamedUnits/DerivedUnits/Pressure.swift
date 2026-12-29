@@ -124,6 +124,10 @@ extension Pressure: Comparable {}
 
 extension Pressure: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Pressure: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Pressure: DefinedUnit {

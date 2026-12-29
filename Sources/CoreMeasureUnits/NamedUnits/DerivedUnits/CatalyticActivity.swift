@@ -77,6 +77,10 @@ extension CatalyticActivity: Comparable {}
 
 extension CatalyticActivity: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension CatalyticActivity: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension CatalyticActivity: DefinedUnit {

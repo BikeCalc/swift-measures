@@ -121,6 +121,10 @@ extension ElectricCharge: Comparable {}
 
 extension ElectricCharge: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension ElectricCharge: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricCharge: DefinedUnit {

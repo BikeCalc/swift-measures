@@ -199,6 +199,10 @@ extension Length: Comparable {}
 
 extension Length: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Length: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Length: DefinedUnit {

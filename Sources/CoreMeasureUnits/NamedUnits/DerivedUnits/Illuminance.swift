@@ -77,6 +77,10 @@ extension Illuminance: Comparable {}
 
 extension Illuminance: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Illuminance: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Illuminance: DefinedUnit {

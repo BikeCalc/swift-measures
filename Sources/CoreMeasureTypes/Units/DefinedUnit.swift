@@ -64,3 +64,20 @@ where Self: Encodable {
         )
     }
 }
+
+extension DefinedUnit
+where Self: CustomDebugStringConvertible {
+    public var debugDescription: String {
+        var fields: Array<String> = [
+            "coefficient: \(self.coefficient)",
+            "constant: \(self.constant)",
+            "symbol: \(String(reflecting: self.symbol))"
+        ]
+
+        if let unit = self as? any ComposableUnit {
+            fields.append("dimension: \(String(reflecting: unit.dimension))")
+        }
+
+        return "\(Self.self)(\(fields.joined(separator: ", ")))"
+    }
+}

@@ -69,6 +69,10 @@ extension ThermodynamicTemperature: Comparable {}
 
 extension ThermodynamicTemperature: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension ThermodynamicTemperature: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ThermodynamicTemperature: DefinedUnit {

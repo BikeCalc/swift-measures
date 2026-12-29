@@ -71,6 +71,10 @@ extension ElectricalCapacitance: Comparable {}
 
 extension ElectricalCapacitance: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension ElectricalCapacitance: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricalCapacitance: DefinedUnit {

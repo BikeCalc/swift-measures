@@ -46,6 +46,10 @@ extension Memory: Codable {}
 
 extension Memory: Comparable {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Memory: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Memory: DefinedUnit {

@@ -239,6 +239,10 @@ extension Mass: Comparable {}
 
 extension Mass: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Mass: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Mass: DefinedUnit {

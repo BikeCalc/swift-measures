@@ -71,6 +71,10 @@ extension ElectricConductance: Comparable {}
 
 extension ElectricConductance: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension ElectricConductance: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricConductance: DefinedUnit {

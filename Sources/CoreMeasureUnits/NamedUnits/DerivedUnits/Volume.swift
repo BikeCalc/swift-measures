@@ -279,6 +279,10 @@ extension Volume: Comparable {}
 
 extension Volume: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Volume: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Volume: DefinedUnit {

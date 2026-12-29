@@ -64,6 +64,10 @@ extension Cadence: Codable {}
 
 extension Cadence: Comparable {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Cadence: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Cadence: DefinedUnit {

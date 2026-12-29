@@ -59,6 +59,10 @@ extension Frequency: Comparable {}
 
 extension Frequency: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Frequency: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Frequency: DefinedUnit {

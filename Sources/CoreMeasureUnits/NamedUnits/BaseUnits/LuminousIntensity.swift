@@ -49,6 +49,10 @@ extension LuminousIntensity: Comparable {}
 
 extension LuminousIntensity: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension LuminousIntensity: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension LuminousIntensity: DefinedUnit {

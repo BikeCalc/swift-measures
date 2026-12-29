@@ -126,6 +126,10 @@ extension Force: Comparable {}
 
 extension Force: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension Force: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Force: DefinedUnit {

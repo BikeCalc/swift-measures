@@ -71,6 +71,10 @@ extension ElectricalResistance: Comparable {}
 
 extension ElectricalResistance: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension ElectricalResistance: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricalResistance: DefinedUnit {

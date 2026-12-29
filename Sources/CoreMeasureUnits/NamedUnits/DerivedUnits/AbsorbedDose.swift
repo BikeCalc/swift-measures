@@ -77,6 +77,10 @@ extension AbsorbedDose: Comparable {}
 
 extension AbsorbedDose: ComposableUnit {}
 
+// MARK: - CustomDebugStringConvertible
+
+extension AbsorbedDose: CustomDebugStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension AbsorbedDose: DefinedUnit {
