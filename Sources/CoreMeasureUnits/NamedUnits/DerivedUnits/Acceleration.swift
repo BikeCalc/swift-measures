@@ -117,6 +117,10 @@ extension Acceleration: ComposableUnit {}
 
 extension Acceleration: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Acceleration: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Acceleration: DefinedUnit {

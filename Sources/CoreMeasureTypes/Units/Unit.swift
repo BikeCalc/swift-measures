@@ -86,3 +86,10 @@ where Self: Comparable {
         return lhs.coefficient + lhs.constant < rhs.coefficient + rhs.constant
     }
 }
+
+extension Unit
+where Self: CustomStringConvertible {
+    public var description: String {
+        return self.symbol
+    }
+}

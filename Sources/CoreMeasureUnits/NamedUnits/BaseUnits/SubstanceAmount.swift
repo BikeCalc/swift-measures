@@ -69,6 +69,10 @@ extension SubstanceAmount: ComposableUnit {}
 
 extension SubstanceAmount: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension SubstanceAmount: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension SubstanceAmount: DefinedUnit {

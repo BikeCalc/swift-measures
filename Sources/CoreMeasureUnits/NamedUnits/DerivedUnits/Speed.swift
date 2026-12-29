@@ -130,6 +130,10 @@ extension Speed: ComposableUnit {}
 
 extension Speed: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Speed: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Speed: DefinedUnit {

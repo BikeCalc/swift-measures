@@ -110,6 +110,10 @@ extension ElectricCurrent: ComposableUnit {}
 
 extension ElectricCurrent: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension ElectricCurrent: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricCurrent: DefinedUnit {

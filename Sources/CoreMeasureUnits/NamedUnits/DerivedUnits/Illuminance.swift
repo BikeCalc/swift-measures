@@ -81,6 +81,10 @@ extension Illuminance: ComposableUnit {}
 
 extension Illuminance: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Illuminance: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Illuminance: DefinedUnit {

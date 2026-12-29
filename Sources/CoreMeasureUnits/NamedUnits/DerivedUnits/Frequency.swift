@@ -63,6 +63,10 @@ extension Frequency: ComposableUnit {}
 
 extension Frequency: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Frequency: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Frequency: DefinedUnit {

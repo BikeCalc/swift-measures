@@ -69,6 +69,10 @@ extension LuminousFlux: ComposableUnit {}
 
 extension LuminousFlux: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension LuminousFlux: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension LuminousFlux: DefinedUnit {

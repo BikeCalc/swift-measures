@@ -130,6 +130,10 @@ extension Force: ComposableUnit {}
 
 extension Force: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Force: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Force: DefinedUnit {

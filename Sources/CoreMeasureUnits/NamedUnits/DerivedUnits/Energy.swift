@@ -189,6 +189,10 @@ extension Energy: ComposableUnit {}
 
 extension Energy: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Energy: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Energy: DefinedUnit {

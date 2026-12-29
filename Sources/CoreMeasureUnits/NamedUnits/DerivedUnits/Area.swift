@@ -139,6 +139,10 @@ extension Area: ComposableUnit {}
 
 extension Area: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Area: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Area: DefinedUnit {

@@ -83,6 +83,10 @@ extension ElectricalInductance: ComposableUnit {}
 
 extension ElectricalInductance: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension ElectricalInductance: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricalInductance: DefinedUnit {

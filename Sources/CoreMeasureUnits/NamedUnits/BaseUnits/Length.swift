@@ -203,6 +203,10 @@ extension Length: ComposableUnit {}
 
 extension Length: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Length: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Length: DefinedUnit {

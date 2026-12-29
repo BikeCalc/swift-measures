@@ -107,6 +107,10 @@ extension ElectricPotential: ComposableUnit {}
 
 extension ElectricPotential: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension ElectricPotential: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension ElectricPotential: DefinedUnit {

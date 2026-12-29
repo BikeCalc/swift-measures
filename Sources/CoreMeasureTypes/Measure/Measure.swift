@@ -361,7 +361,7 @@ extension Measure: Convertible {
 extension Measure: CustomDebugStringConvertible {
     /// A textual representation of this instance suitable for debugging.
     public var debugDescription: String {
-        return "Measure<\(UnitType.self)>(\(self.value), \(self.unit))"
+        return "\(Self.self)(\(self.value), \(String(reflecting: self.unit)))"
     }
 }
 

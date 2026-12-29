@@ -115,6 +115,10 @@ extension MagneticFlux: ComposableUnit {}
 
 extension MagneticFlux: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension MagneticFlux: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension MagneticFlux: DefinedUnit {

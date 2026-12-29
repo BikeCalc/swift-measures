@@ -86,6 +86,10 @@ extension MolarMass: ComposableUnit {}
 
 extension MolarMass: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension MolarMass: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension MolarMass: DefinedUnit {

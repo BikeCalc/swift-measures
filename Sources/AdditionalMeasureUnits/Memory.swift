@@ -50,6 +50,10 @@ extension Memory: Comparable {}
 
 extension Memory: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Memory: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Memory: DefinedUnit {

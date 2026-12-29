@@ -81,6 +81,10 @@ extension CatalyticActivity: ComposableUnit {}
 
 extension CatalyticActivity: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension CatalyticActivity: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension CatalyticActivity: DefinedUnit {

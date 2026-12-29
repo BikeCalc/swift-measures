@@ -63,6 +63,10 @@ extension Radioactivity: ComposableUnit {}
 
 extension Radioactivity: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Radioactivity: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Radioactivity: DefinedUnit {

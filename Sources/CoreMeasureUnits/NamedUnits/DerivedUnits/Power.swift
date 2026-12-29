@@ -122,6 +122,10 @@ extension Power: ComposableUnit {}
 
 extension Power: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Power: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Power: DefinedUnit {

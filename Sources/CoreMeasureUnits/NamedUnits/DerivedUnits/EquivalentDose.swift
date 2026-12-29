@@ -56,6 +56,10 @@ extension EquivalentDose: ComposableUnit {}
 
 extension EquivalentDose: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension EquivalentDose: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension EquivalentDose: DefinedUnit {

@@ -92,6 +92,10 @@ extension Concentration: ComposableUnit {}
 
 extension Concentration: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension Concentration: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension Concentration: DefinedUnit {

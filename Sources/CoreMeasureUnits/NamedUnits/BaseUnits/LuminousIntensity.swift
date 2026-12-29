@@ -53,6 +53,10 @@ extension LuminousIntensity: ComposableUnit {}
 
 extension LuminousIntensity: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension LuminousIntensity: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension LuminousIntensity: DefinedUnit {

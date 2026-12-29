@@ -471,6 +471,10 @@ extension ComposedUnit: CustomDebugStringConvertible {
     }
 }
 
+// MARK: - CustomStringConvertible
+
+extension ComposedUnit: CustomStringConvertible {}
+
 // MARK: - Decodable
 
 extension ComposedUnit: Decodable {

@@ -82,6 +82,10 @@ extension MagneticFluxDensity: ComposableUnit {}
 
 extension MagneticFluxDensity: CustomDebugStringConvertible {}
 
+// MARK: - CustomStringConvertible
+
+extension MagneticFluxDensity: CustomStringConvertible {}
+
 // MARK: - DefinedUnit
 
 extension MagneticFluxDensity: DefinedUnit {
