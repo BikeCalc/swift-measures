@@ -44,12 +44,16 @@ public struct ComposedUnit {
     internal struct AnyDefinedUnit: Codable, Hashable, Sendable {
         /// The keys used to encode and decode a captured unit.
         private enum CodingKeys: String, CodingKey {
+            /// The multiplicative scale relative to the reference unit.
             case coefficient
 
+            /// The additive offset applied after scaling.
             case constant
 
+            /// The display symbol for the unit.
             case symbol
 
+            /// The physical dimension expressed as SI base-quantity exponents.
             case dimension
         }
 
