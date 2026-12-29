@@ -62,6 +62,9 @@ public protocol Unit {
 }
 
 extension Unit {
+    /// The keys used to encode and decode a unit.
+    package typealias CodingKeys = UnitCodingKeys
+
     public var validRange: ClosedRange<Self.Value> {
         return .negativeInfinity ... .infinity
     }

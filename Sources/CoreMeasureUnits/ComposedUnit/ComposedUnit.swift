@@ -43,22 +43,7 @@ public struct ComposedUnit {
     /// A snapshot of a defined unit, independent of its concrete Swift type.
     internal struct AnyDefinedUnit: Codable, Hashable, Sendable {
         /// The keys used to encode and decode a captured unit.
-        private enum CodingKeys: String, CodingKey {
-            /// The multiplicative scale relative to the reference unit.
-            case coefficient
-
-            /// The additive offset applied after scaling.
-            case constant
-
-            /// The display symbol for the unit.
-            case symbol
-
-            /// The physical dimension expressed as SI base-quantity exponents.
-            case dimension
-        }
-
-        /// The physical dimension of the captured unit.
-        internal let dimension: Dimension
+        private typealias CodingKeys = UnitCodingKeys
 
         /// The multiplicative scale relative to the coherent SI reference.
         internal let coefficient: ComposedUnit.Value
@@ -68,6 +53,9 @@ public struct ComposedUnit {
 
         /// The original display label, preserved without parsing.
         internal let symbol: String
+
+        /// The physical dimension of the captured unit.
+        internal let dimension: Dimension
 
         /// Captures an explicit unit definition without interpreting its symbol.
         fileprivate init(
@@ -87,10 +75,10 @@ public struct ComposedUnit {
         /// - Parameter unit: A defined unit, including a developer-defined unit of an existing dimension.
         fileprivate init<UnitType>(_ unit: UnitType)
         where UnitType: ComposableUnit & DefinedUnit {
-            self.dimension = unit.dimension
             self.coefficient = unit.coefficient
             self.constant = unit.constant
             self.symbol = unit.symbol
+            self.dimension = unit.dimension
         }
 
         /// Decodes a captured unit, restoring omitted constants and dimension exponents as zero.

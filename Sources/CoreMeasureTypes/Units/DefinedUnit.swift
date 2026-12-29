@@ -22,8 +22,8 @@ public protocol DefinedUnit: Unit {
 extension DefinedUnit
 where Self: Decodable {
     public init(from decoder: Decoder) throws {
-        let container: KeyedDecodingContainer<UnitCodingKeys> = try decoder.container(
-            keyedBy: UnitCodingKeys.self
+        let container: KeyedDecodingContainer<Self.CodingKeys> = try decoder.container(
+            keyedBy: Self.CodingKeys.self
         )
         let coefficient: Self.Value = try container.decode(
             Self.Value.self,
@@ -49,7 +49,7 @@ where Self: Decodable {
 extension DefinedUnit
 where Self: Encodable {
     public func encode(to encoder: Encoder) throws {
-        var container: KeyedEncodingContainer<UnitCodingKeys> = encoder.container(keyedBy: UnitCodingKeys.self)
+        var container: KeyedEncodingContainer<Self.CodingKeys> = encoder.container(keyedBy: Self.CodingKeys.self)
         try container.encode(
             self.coefficient,
             forKey: .coefficient
