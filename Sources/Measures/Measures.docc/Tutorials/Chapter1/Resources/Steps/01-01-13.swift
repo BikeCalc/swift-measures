@@ -1,19 +1,15 @@
 import Measures
 
 struct DataTransferRate: Equatable, Unit {
-    let coefficient: Self.Value
-
-    let constant: Self.Value
+    let scale: Scale
 
     let symbol: String
 
     init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
 
@@ -21,10 +17,12 @@ struct DataTransferRate: Equatable, Unit {
         memory: Memory,
         time: Time
     ) {
-        let coefficient: Self.Value = memory.coefficient * (1 / time.coefficient)
+        let scale: Scale = Scale(
+            coefficient: Quotient(memory.scale.coefficient, time.scale.coefficient)
+        )
         let symbol: String = memory.symbol + "/" + time.symbol
         self.init(
-            coefficient: coefficient,
+            scale: scale,
             symbol: symbol
         )
     }

@@ -70,6 +70,28 @@ Measures is written in Swift and avoids platform-specific APIs where possible.
 
 ## Demonstration
 
+- Define a unit with a transformation to its reference unit:
+
+  ```swift
+  let inch: Length = .init(
+      scale: Scale(coefficient: Quotient(127, 5_000)),
+      symbol: "in"
+  )
+  let distance: Measure<Length> = .init(10.0, inch)
+  print(distance.converted(to: .meter))
+  // Prints "0.254 m"
+  ```
+
+  Custom units provide `scale` and `init(scale:symbol:)`. Use `Scale()` for the reference unit and
+  `Scale(coefficient:constant:)` to supply a multiplier, an offset, or both. Derived units can reuse the expressions
+  in `scale.coefficient` and `scale.constant`. The deprecated `Unit.coefficient` and `Unit.constant` properties
+  still expose the evaluated `Double` values. Unit archives preserve the scale expressions and the symbol. For
+  example, the inch above encodes as follows.
+
+  ```json
+  {"scale":{"coef":{"quot":{"divd":127,"divr":5000}},"cons":0},"symbol":"in"}
+  ```
+
 - Keep a `Measure` in one unit while calculating with another:
 
   ```swift

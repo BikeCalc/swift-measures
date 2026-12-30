@@ -4,12 +4,11 @@
 
 ### Creating Units
 
-- ``init(coefficient:constant:symbol:)``
+- ``init(scale:symbol:)``
 
 ### Unit Properties
 
-- ``coefficient``
-- ``constant``
+- ``scale``
 - ``symbol``
 
 ### Base Unit
