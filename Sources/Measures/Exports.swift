@@ -11,6 +11,8 @@
 @_exported import CoreMeasureUnits
 @_exported import MeasuresMacro
 @_exported import NumericsExtended
+// Prefer the physical unit when importing Measures alongside the generic power expression.
+@_exported import struct CoreMeasureUnits.Power
 
 #if canImport(Foundation)
 @_exported import FoundationIntegration
