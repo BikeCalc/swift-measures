@@ -124,7 +124,11 @@ let package: Package = .init(
         .target(
             name: "MeasuresMacro",
             dependencies: [
-                "MeasuresMacroPlugin"
+                "MeasuresMacroPlugin",
+                .product(
+                    name: "NumericsExtended",
+                    package: "swift-numerics-extended"
+                )
             ]
         ),
         .testTarget(
