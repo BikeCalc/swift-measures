@@ -67,10 +67,10 @@ extension LengthMeasureDecodableTests {
     @Test(
         "Default JSON decoding rejects nonfinite strings",
         arguments: [
-            #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#
+            #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#,
+            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#,
+            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#,
+            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#
         ] as Array<String>
     )
     internal func defaultJSONDecodingRejectsNonfiniteStrings(json: String) throws {
@@ -87,19 +87,19 @@ extension LengthMeasureDecodableTests {
         "Configured JSON decoding preserves NaT representation",
         arguments: [
             (
-                #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#,
+                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#,
                 .nat
             ),
             (
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#,
+                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#,
                 .init(Double.nan, .meter)
             ),
             (
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#,
+                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#,
                 .init(Double.infinity, .meter)
             ),
             (
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#,
+                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#,
                 .init(Double.negativeInfinity, .meter)
             )
         ] as Array<(String, Measure<Length>)>
@@ -111,9 +111,9 @@ extension LengthMeasureDecodableTests {
         let data: Data = try #require(json.data(using: .utf8))
         let decoder: JSONDecoder = .init()
         decoder.nonConformingFloatDecodingStrategy = .convertFromString(
-            positiveInfinity: "Infinity",
-            negativeInfinity: "-Infinity",
-            nan: "NaN"
+            positiveInfinity: "inf",
+            negativeInfinity: "-inf",
+            nan: "nan"
         )
         let result: Measure<Length> = try decoder.decode(
             Measure<Length>.self,

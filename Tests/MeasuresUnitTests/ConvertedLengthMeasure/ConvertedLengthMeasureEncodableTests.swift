@@ -62,18 +62,18 @@ extension ConvertedLengthMeasureEncodableTests {
     @Test(
         "Configured JSON encoding preserves NaT representation",
         arguments: [
-            (.nat, #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#),
+            (.nat, #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#),
             (
                 .init(Double.nan, .meter),
-                #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#
+                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.infinity, .meter),
-                #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#
+                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.negativeInfinity, .meter),
-                #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#
+                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
             )
         ] as Array<(Measure<Length>, String)>
     )
@@ -88,9 +88,9 @@ extension ConvertedLengthMeasureEncodableTests {
         let encoder: JSONEncoder = .init()
         encoder.outputFormatting = .sortedKeys
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
-            positiveInfinity: "Infinity",
-            negativeInfinity: "-Infinity",
-            nan: "NaN"
+            positiveInfinity: "inf",
+            negativeInfinity: "-inf",
+            nan: "nan"
         )
         let result: Data = try encoder.encode(encoded)
         let expected: Data = try #require(json.data(using: .utf8))

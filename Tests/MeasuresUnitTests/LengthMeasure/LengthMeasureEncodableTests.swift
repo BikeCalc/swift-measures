@@ -59,19 +59,19 @@ extension LengthMeasureEncodableTests {
         arguments: [
             (
                 .nat,
-                #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#
+                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.nan, .meter),
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#
+                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#
             ),
             (
                 .init(Double.infinity, .meter),
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#
+                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#
             ),
             (
                 .init(Double.negativeInfinity, .meter),
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#
+                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#
             )
         ] as Array<(Measure<Length>, String)>
     )
@@ -82,9 +82,9 @@ extension LengthMeasureEncodableTests {
         let encoder: JSONEncoder = .init()
         encoder.outputFormatting = .sortedKeys
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
-            positiveInfinity: "Infinity",
-            negativeInfinity: "-Infinity",
-            nan: "NaN"
+            positiveInfinity: "inf",
+            negativeInfinity: "-inf",
+            nan: "nan"
         )
         let result: Data = try encoder.encode(value)
         let expected: Data = try #require(json.data(using: .utf8))

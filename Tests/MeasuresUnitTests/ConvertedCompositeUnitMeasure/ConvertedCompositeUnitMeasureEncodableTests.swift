@@ -79,29 +79,29 @@ extension ConvertedCompositeUnitMeasureEncodableTests {
             (
                 .nat,
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-                "symbol":"NaT"}}],"value":"NaN"}
+                {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
+                "symbol":"NaT"}}],"value":"nan"}
                 """
             ),
             (
                 .init(Double.nan, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-                "symbol":"NaT"}}],"value":"NaN"}
+                {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
+                "symbol":"NaT"}}],"value":"nan"}
                 """
             ),
             (
                 .init(Double.infinity, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-                "symbol":"NaT"}}],"value":"NaN"}
+                {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
+                "symbol":"NaT"}}],"value":"nan"}
                 """
             ),
             (
                 .init(Double.negativeInfinity, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-                "symbol":"NaT"}}],"value":"NaN"}
+                {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
+                "symbol":"NaT"}}],"value":"nan"}
                 """
             )
         ] as Array<(Measure<CompositeUnit>, String)>
@@ -117,9 +117,9 @@ extension ConvertedCompositeUnitMeasureEncodableTests {
         let encoder: JSONEncoder = .init()
         encoder.outputFormatting = .sortedKeys
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
-            positiveInfinity: "Infinity",
-            negativeInfinity: "-Infinity",
-            nan: "NaN"
+            positiveInfinity: "inf",
+            negativeInfinity: "-inf",
+            nan: "nan"
         )
         let result: Data = try encoder.encode(encoded)
         let expected: Data = try #require(json.data(using: .utf8))

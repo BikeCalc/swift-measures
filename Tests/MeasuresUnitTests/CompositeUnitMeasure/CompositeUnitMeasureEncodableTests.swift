@@ -95,29 +95,29 @@ extension CompositeUnitMeasureEncodableTests {
             (
                 .nat,
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":"NaN","constant":"NaN","dimension":{},\
-                "symbol":"NaT"}}],"value":"NaN"}
+                {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
+                "symbol":"NaT"}}],"value":"nan"}
                 """
             ),
             (
                 .init(Double.nan, .meter),
                 """
                 {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-                "value":"NaN"}
+                "value":"nan"}
                 """
             ),
             (
                 .init(Double.infinity, .meter),
                 """
                 {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-                "value":"Infinity"}
+                "value":"inf"}
                 """
             ),
             (
                 .init(Double.negativeInfinity, .meter),
                 """
                 {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
-                "value":"-Infinity"}
+                "value":"-inf"}
                 """
             )
         ] as Array<(Measure<CompositeUnit>, String)>
@@ -129,9 +129,9 @@ extension CompositeUnitMeasureEncodableTests {
         let encoder: JSONEncoder = .init()
         encoder.outputFormatting = .sortedKeys
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
-            positiveInfinity: "Infinity",
-            negativeInfinity: "-Infinity",
-            nan: "NaN"
+            positiveInfinity: "inf",
+            negativeInfinity: "-inf",
+            nan: "nan"
         )
         let result: Data = try encoder.encode(value)
         let expected: Data = try #require(json.data(using: .utf8))

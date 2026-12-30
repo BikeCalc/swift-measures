@@ -61,10 +61,10 @@ internal struct ConvertedLengthMeasureDecodableTests {
 
 extension ConvertedLengthMeasureDecodableTests {
     private static let nonfiniteJSONArguments: Array<String> = [
-        #"{"unit":{"coefficient":"NaN","constant":"NaN","symbol":"NaT"},"value":"NaN"}"#,
-        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"NaN"}"#,
-        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"Infinity"}"#,
-        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-Infinity"}"#
+        #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#,
+        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#,
+        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#,
+        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#
     ]
 
     @Test(
@@ -89,9 +89,9 @@ extension ConvertedLengthMeasureDecodableTests {
         let data: Data = try #require(json.data(using: .utf8))
         let decoder: JSONDecoder = .init()
         decoder.nonConformingFloatDecodingStrategy = .convertFromString(
-            positiveInfinity: "Infinity",
-            negativeInfinity: "-Infinity",
-            nan: "NaN"
+            positiveInfinity: "inf",
+            negativeInfinity: "-inf",
+            nan: "nan"
         )
         let result: Converted<Length> = try decoder.decode(
             Converted<Length>.self,
