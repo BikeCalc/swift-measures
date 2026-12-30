@@ -6,8 +6,10 @@
 // See LICENSE.md for license information
 // See CONTRIBUTORS.txt for the list of Measures project authors
 
+import Measures
+
 /// A node in the parsed expression tree, retaining its location and nesting depth.
-internal struct Expression {
+internal struct ParsedExpression {
     /// The literal or operation represented by an expression node.
     internal enum Kind: Sendable {
         /// A numeric literal.
@@ -20,10 +22,10 @@ internal struct Expression {
         case variable(String)
 
         /// A prefix operator and its operand.
-        indirect case unary(OperatorToken, Expression)
+        indirect case unary(OperatorToken, ParsedExpression)
 
         /// An operator and its left and right operands.
-        indirect case binary(OperatorToken, Expression, Expression)
+        indirect case binary(OperatorToken, ParsedExpression, ParsedExpression)
     }
 
     /// The literal or operation carried by this node.
@@ -55,7 +57,7 @@ internal struct Expression {
     internal var containsOffsetUnit: Bool {
         switch self.kind {
         case .unit(let token):
-            return token.unit.constant != 0
+            return token.unit.scale.linearity(as: CompositeUnit.Value.self) == .affine
         case .unary(_, let operand):
             return operand.containsOffsetUnit
         case .binary(_, let lhs, let rhs):

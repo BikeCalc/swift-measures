@@ -34,8 +34,8 @@ internal struct LinearEquationSolver {
     /// - Throws: A calculation error for unsupported equations, incompatible dimensions, invalid arithmetic, or no
     ///   unique solution.
     internal func solve(
-        lhs: Expression,
-        rhs: Expression,
+        lhs: ParsedExpression,
+        rhs: ParsedExpression,
         variable: String
     ) throws(CalculationError) -> Measure<CompositeUnit> {
         guard self.units.symbols.contains(variable) == false,
@@ -49,15 +49,15 @@ internal struct LinearEquationSolver {
             throw CalculationError.offsetEquation()
         }
 
-        let left: LinearExpression = try self.linearize(
-            lhs,
-            variable: variable
+        let left: AffineExpression = try self.collectTerms(
+            in: lhs,
+            for: variable
         )
-        let right: LinearExpression = try self.linearize(
-            rhs,
-            variable: variable
+        let right: AffineExpression = try self.collectTerms(
+            in: rhs,
+            for: variable
         )
-        let difference: LinearExpression = try left.adding(right.negated())
+        let difference: AffineExpression = try left.adding(right.negated())
 
         guard let coefficient: Measure<CompositeUnit> = difference.coefficient, coefficient.value != 0 else {
             let isIdentity: Bool = difference.constant == nil || difference.constant?.value == 0
@@ -93,17 +93,17 @@ internal struct LinearEquationSolver {
         return solution
     }
 
-    /// Collects the coefficient and constant terms of a linear expression.
+    /// Collects the coefficient of the unknown and the constant term on one side of a linear equation.
     ///
     /// - Parameters:
-    ///   - expression: The expression to collect.
+    ///   - expression: The parsed expression to reduce to affine form.
     ///   - variable: The unknown identifier whose coefficient is collected.
-    /// - Returns: The linear expression with optional coefficient and constant terms.
+    /// - Returns: The affine expression with optional coefficient and constant terms.
     /// - Throws: A calculation error for nonlinear operations, unknown denominators, or invalid constant arithmetic.
-    private func linearize(
-        _ expression: Expression,
-        variable: String
-    ) throws(CalculationError) -> LinearExpression {
+    private func collectTerms(
+        in expression: ParsedExpression,
+        for variable: String
+    ) throws(CalculationError) -> AffineExpression {
         do throws(CalculationError) {
             if expression.containsVariable == false {
                 return try .init(constant: self.evaluator.evaluate(expression))
@@ -118,19 +118,19 @@ internal struct LinearEquationSolver {
                 let measure: Measure<CompositeUnit> = try self.evaluator.evaluate(expression)
                 return .init(constant: measure)
             case .unary(let operation, let operand):
-                let value: LinearExpression = try self.linearize(
-                    operand,
-                    variable: variable
+                let value: AffineExpression = try self.collectTerms(
+                    in: operand,
+                    for: variable
                 )
                 return try operation == .negative ? value.negated() : value
             case .binary(let operation, let lhs, let rhs):
-                let left: LinearExpression = try self.linearize(
-                    lhs,
-                    variable: variable
+                let left: AffineExpression = try self.collectTerms(
+                    in: lhs,
+                    for: variable
                 )
-                let right: LinearExpression = try self.linearize(
-                    rhs,
-                    variable: variable
+                let right: AffineExpression = try self.collectTerms(
+                    in: rhs,
+                    for: variable
                 )
 
                 switch operation {

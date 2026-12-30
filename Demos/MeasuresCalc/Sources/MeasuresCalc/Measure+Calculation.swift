@@ -106,7 +106,7 @@ where UnitType == CompositeUnit {
     /// - Throws: A calculation error for a nonpositive or non-finite scale, non-finite offset, or excessive dimension
     ///   exponent.
     internal static func validateUnit(_ unit: CompositeUnit) throws(CalculationError) {
-        guard unit.coefficient.isFinite == true, unit.coefficient > 0, unit.constant.isFinite == true else {
+        guard unit.scale.monotonicity(as: Self.Value.self) == .strictlyIncreasing else {
             throw CalculationError.invalidUnitConversion()
         }
 

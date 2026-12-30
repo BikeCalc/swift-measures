@@ -16,8 +16,8 @@ internal struct ExpressionParser {
     /// - Parameter tokens: The tokens for one side of an equation or a standalone expression.
     /// - Returns: The root of the parsed expression tree.
     /// - Throws: A calculation error for invalid syntax or a tree deeper than 128 nodes.
-    internal func parse(_ tokens: Array<Token>) throws(CalculationError) -> Expression {
-        var values: Array<Expression> = []
+    internal func parse(_ tokens: Array<Token>) throws(CalculationError) -> ParsedExpression {
+        var values: Array<ParsedExpression> = []
         var operators: Array<Token> = []
         var expectsOperand: Bool = true
         var previousWasNumber: Bool = false
@@ -44,21 +44,21 @@ internal struct ExpressionParser {
 
                 switch token.kind {
                 case .number(let value):
-                    let expression: Expression = .init(
+                    let expression: ParsedExpression = .init(
                         kind: .number(value),
                         span: token.span
                     )
                     values.append(expression)
                     expectsOperand = false
                 case .unit(let unit):
-                    let expression: Expression = .init(
+                    let expression: ParsedExpression = .init(
                         kind: .unit(unit),
                         span: token.span
                     )
                     values.append(expression)
                     expectsOperand = false
                 case .variable(let name):
-                    let expression: Expression = .init(
+                    let expression: ParsedExpression = .init(
                         kind: .variable(name),
                         span: token.span
                     )
@@ -85,12 +85,12 @@ internal struct ExpressionParser {
 
                 guard
                     let opening: Token = operators.popLast(),
-                    let lastExpression: Expression = values.popLast()
+                    let lastExpression: ParsedExpression = values.popLast()
                 else {
                     throw CalculationError.unmatchedClosingParenthesis(span: token.span)
                 }
 
-                let expression: Expression = .init(
+                let expression: ParsedExpression = .init(
                     kind: lastExpression.kind,
                     span: SourceSpan(
                         start: opening.span.start,
@@ -153,7 +153,7 @@ internal struct ExpressionParser {
             )
         }
 
-        guard values.count == 1, let result: Expression = values.first else {
+        guard values.count == 1, let result: ParsedExpression = values.first else {
             throw CalculationError.expectedSingleExpression()
         }
 
@@ -170,7 +170,7 @@ internal struct ExpressionParser {
     private func push(
         _ token: Token,
         operators: inout Array<Token>,
-        values: inout Array<Expression>
+        values: inout Array<ParsedExpression>
     ) throws(CalculationError) {
         guard case .operation(let incoming) = token.kind else {
             return
@@ -203,13 +203,13 @@ internal struct ExpressionParser {
     /// - Throws: A calculation error for missing operands or excessive nesting.
     private func apply(
         _ token: Token,
-        to values: inout Array<Expression>
+        to values: inout Array<ParsedExpression>
     ) throws(CalculationError) {
-        guard case .operation(let operation) = token.kind, let rhs: Expression = values.popLast() else {
+        guard case .operation(let operation) = token.kind, let rhs: ParsedExpression = values.popLast() else {
             throw CalculationError.missingOperand(span: token.span)
         }
 
-        let expression: Expression
+        let expression: ParsedExpression
 
         if operation.isUnary == true {
             expression = .init(
@@ -221,7 +221,7 @@ internal struct ExpressionParser {
                 depth: rhs.depth + 1
             )
         } else {
-            guard let lhs: Expression = values.popLast() else {
+            guard let lhs: ParsedExpression = values.popLast() else {
                 throw CalculationError.missingLeftOperand(span: token.span)
             }
 

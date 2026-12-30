@@ -39,7 +39,7 @@ package struct Calculator {
         _ source: String,
         to outputUnit: String? = nil
     ) throws(CalculationError) -> CalculationResult {
-        let expression: Expression = try self.parse(source)
+        let expression: ParsedExpression = try self.parse(source)
         let quantity: Measure<CompositeUnit> = try ExpressionEvaluator().evaluate(expression)
         return try self.result(
             quantity,
@@ -77,8 +77,8 @@ package struct Calculator {
         }
 
         let parser: ExpressionParser = .init()
-        let lhs: Expression = try parser.parse(Array(tokens[..<separator]))
-        let rhs: Expression = try parser.parse(Array(tokens[(separator + 1)...]))
+        let lhs: ParsedExpression = try parser.parse(Array(tokens[..<separator]))
+        let rhs: ParsedExpression = try parser.parse(Array(tokens[(separator + 1)...]))
         let solver: LinearEquationSolver = .init(units: self.units)
         let quantity: Measure<CompositeUnit> = try solver.solve(
             lhs: lhs,
@@ -96,7 +96,7 @@ package struct Calculator {
     /// - Parameter source: The input expression.
     /// - Returns: The parsed expression tree.
     /// - Throws: A calculation error for invalid tokens or syntax.
-    private func parse(_ source: String) throws(CalculationError) -> Expression {
+    private func parse(_ source: String) throws(CalculationError) -> ParsedExpression {
         let parser: ExpressionParser = .init()
         let lexer: Lexer = .init(units: self.units)
         let tokens: Array<Token> = try lexer.tokenize(source)
@@ -118,7 +118,7 @@ package struct Calculator {
 
         if let outputUnit {
             let evaluator: ExpressionEvaluator = .init()
-            let expression: Expression = try self.parse(outputUnit)
+            let expression: ParsedExpression = try self.parse(outputUnit)
             let unit: CompositeUnit = try evaluator.outputUnit(expression)
 
             guard quantity.unit.isCompatible(with: unit) == true else {

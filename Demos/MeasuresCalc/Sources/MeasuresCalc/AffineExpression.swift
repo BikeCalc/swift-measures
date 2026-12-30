@@ -8,15 +8,17 @@
 
 import Measures
 
-/// Represents a * x + b; an absent term is a symbolic zero without a dimension.
-internal struct LinearExpression {
+/// Represents an affine expression of the form `a * x + b`.
+///
+/// An absent term represents a symbolic zero without a dimension.
+internal struct AffineExpression {
     /// The measurement multiplying the unknown, or `nil` for an absent variable term.
     internal let coefficient: Measure<CompositeUnit>?
 
     /// The additive measurement, or `nil` for an absent constant term.
     internal let constant: Measure<CompositeUnit>?
 
-    /// Creates a linear expression from its optional terms.
+    /// Creates an affine expression from its optional terms.
     ///
     /// - Parameters:
     ///   - coefficient: The term multiplying the unknown, or `nil` when absent.
@@ -32,7 +34,7 @@ internal struct LinearExpression {
     /// Adds corresponding variable and constant terms.
     ///
     /// - Parameter rhs: The expression to add.
-    /// - Returns: The combined linear expression.
+    /// - Returns: The combined affine expression.
     /// - Throws: A calculation error when corresponding terms are incompatible or arithmetic is invalid.
     internal func adding(_ rhs: Self) throws(CalculationError) -> Self {
         return try Self(
@@ -49,7 +51,7 @@ internal struct LinearExpression {
 
     /// Negates the values of the present terms without changing their units.
     ///
-    /// - Returns: The negated linear expression.
+    /// - Returns: The negated affine expression.
     /// - Throws: A calculation error if a term is invalid or its value is non-finite.
     internal func negated() throws(CalculationError) -> Self {
         return try Self(
@@ -63,7 +65,7 @@ internal struct LinearExpression {
     /// - Parameters:
     ///   - value: The measurement used to scale the terms.
     ///   - operation: The multiplication or division operation to apply.
-    /// - Returns: The scaled linear expression.
+    /// - Returns: The scaled affine expression.
     /// - Throws: A calculation error if scaling violates dimension limits or produces a non-finite result.
     internal func scaled(
         by value: Measure<CompositeUnit>,

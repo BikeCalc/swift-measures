@@ -21,7 +21,7 @@ internal struct ExpressionEvaluator {
     /// - Returns: The resulting composite measurement.
     /// - Throws: A calculation error for unresolved identifiers, incompatible units, or invalid arithmetic.
     internal func evaluate(
-        _ expression: Expression,
+        _ expression: ParsedExpression,
         variables: Dictionary<String, Measure<CompositeUnit>> = [:]
     ) throws(CalculationError) -> Measure<CompositeUnit> {
         do throws(CalculationError) {
@@ -94,7 +94,7 @@ internal struct ExpressionEvaluator {
     /// - Returns: The composite destination unit.
     /// - Throws: A calculation error for invalid unit syntax, unsupported offset composition, or invalid conversion
     ///   values.
-    internal func outputUnit(_ expression: Expression) throws(CalculationError) -> CompositeUnit {
+    internal func outputUnit(_ expression: ParsedExpression) throws(CalculationError) -> CompositeUnit {
         let unit: CompositeUnit
 
         switch expression.kind {
@@ -107,7 +107,9 @@ internal struct ExpressionEvaluator {
             case .multiply, .juxtapose, .divide:
                 let right: CompositeUnit = try self.outputUnit(rhs)
 
-                guard left.constant == 0, right.constant == 0 else {
+                guard left.scale.linearity(as: CompositeUnit.Value.self) == .linear,
+                    right.scale.linearity(as: CompositeUnit.Value.self) == .linear
+                else {
                     throw CalculationError.offsetUnitComposition()
                 }
 
@@ -125,7 +127,8 @@ internal struct ExpressionEvaluator {
                 let measure: Measure<CompositeUnit> = try self.evaluate(rhs)
                 let exponent: Int = try measure.exponent()
 
-                guard left.constant == 0 || exponent == 0 || exponent == 1 else {
+                guard exponent == 0 || exponent == 1 || left.scale.linearity(as: CompositeUnit.Value.self) == .linear
+                else {
                     throw CalculationError.offsetUnitComposition()
                 }
 
@@ -149,7 +152,7 @@ internal struct ExpressionEvaluator {
     ///
     /// - Parameter expression: The expression to inspect.
     /// - Returns: Whether the expression consists of units combined with products, quotients, or numeric powers.
-    private func isUnitExpression(_ expression: Expression) -> Bool {
+    private func isUnitExpression(_ expression: ParsedExpression) -> Bool {
         switch expression.kind {
         case .unit:
             return true
@@ -171,7 +174,7 @@ internal struct ExpressionEvaluator {
     ///
     /// - Parameter expression: The expression to inspect.
     /// - Returns: Whether the expression contains no units or unknown identifiers.
-    private func isNumericExpression(_ expression: Expression) -> Bool {
+    private func isNumericExpression(_ expression: ParsedExpression) -> Bool {
         switch expression.kind {
         case .number:
             return true
