@@ -88,3 +88,29 @@ internal struct CompositeUnitCanonicalizableTests {
         #expect(result == value.canonicalized())
     }
 }
+
+// MARK: - NaT
+
+extension CompositeUnitCanonicalizableTests {
+    @Test("NaT is preserved")
+    internal func natIsPreserved() {
+        let unit: CompositeUnit = Measure<CompositeUnit>.nat.unit
+        let result: CompositeUnit = unit.canonicalized()
+        #expect(unit.isCanonicalizable == true)
+        #expect(result.coefficient.isNaN == true)
+        #expect(result.constant.isNaN == true)
+        #expect(result.symbol == unit.symbol)
+    }
+}
+
+// MARK: - Invalid Scale
+
+extension CompositeUnitCanonicalizableTests {
+    @Test("Invalid scales are preserved")
+    internal func invalidScalesArePreserved() {
+        let unit: CompositeUnit = .init(coefficient: 0, symbol: "invalid")
+        let result: CompositeUnit = unit.canonicalized()
+        #expect(unit.isCanonicalizable == true)
+        #expect(result == unit)
+    }
+}

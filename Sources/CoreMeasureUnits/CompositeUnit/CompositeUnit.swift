@@ -376,7 +376,27 @@ extension CompositeUnit: Canonicalizable {
 
 // MARK: - CanonicallyEquatable
 
-extension CompositeUnit: CanonicallyEquatable {}
+extension CompositeUnit: CanonicallyEquatable {
+    /// Returns a boolean value indicating whether two composite units have the same dimension and conversion.
+    ///
+    /// Matching factors cancel before their coefficients are evaluated, avoiding rounding from reciprocal products.
+    ///
+    /// - Parameter other: The composite unit to compare with this unit.
+    /// - Returns: `true` if both units can be canonicalized and have matching dimensions, coefficients and constants.
+    public func isCanonicallyEqual(to other: Self) -> Bool {
+        guard self.isCanonicalizable == true,
+            other.isCanonicalizable == true,
+            self.isCompatible(with: other) == true
+        else {
+            return false
+        }
+
+        let lhs: Self = self.canonicalized()
+        let rhs: Self = other.canonicalized()
+
+        return lhs.coefficient == rhs.coefficient && lhs.constant == rhs.constant
+    }
+}
 
 // MARK: - ComposableUnit
 
@@ -587,6 +607,10 @@ extension CompositeUnit: Normalizable {
             self.isNormalizable == true,
             "The composite unit must be normalizable."
         )
+        if self.isNormalized == true {
+            return self
+        }
+
         return .init(factors: self.factors.sorted())
     }
 }
@@ -625,6 +649,10 @@ extension CompositeUnit: Simplifiable {
     /// - Returns: A composite unit with each surviving representation stored once.
     /// - Precondition: `isSimplifiable` is `true`.
     internal func simplified() -> Self {
+        if self.isSimplified == true {
+            return self
+        }
+
         guard let factors: Array<Self.Factor> = self._simplified() else {
             preconditionFailure("The composite unit must be simplifiable.")
         }
