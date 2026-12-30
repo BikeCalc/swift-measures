@@ -10,9 +10,8 @@ import NumericsExtended
 
 /// A numeric value paired with a unit.
 ///
-/// The generic unit type identifies the available unit definitions; a composite unit additionally carries
-/// its physical dimension at runtime. Conversion preserves the represented quantity by applying
-/// the source and destination coefficients and constants.
+/// The generic unit type identifies the available unit definitions; a composite unit additionally carries its physical
+/// dimension at runtime. Conversion applies the source transformation and the inverse destination transformation.
 ///
 /// Initialization, conversion, and arithmetic do not enforce the unit's valid range or clamp values to its bounds. Use
 /// `isValid` to check the value and conversion definition against the unit's reference-scale range. `isNaT` detects
@@ -163,9 +162,10 @@ extension Measure: ApproximatelyEquatable {
             return false
         }
 
-        let lhsValue: Self.Value = (self.value * self.unit.coefficient + self.unit.constant)
-        let rhsValue: Self.Value = (other.value * other.unit.coefficient + other.unit.constant)
-        let toleranceValue: Self.Value = absoluteTolerance.value * abs(absoluteTolerance.unit.coefficient)
+        let lhsValue: Self.Value = self.unit.scale.applied(at: self.value)
+        let rhsValue: Self.Value = other.unit.scale.applied(at: other.value)
+        let coefficient: Self.Value = absoluteTolerance.unit.scale.coefficient.evaluated(as: Self.Value.self)
+        let toleranceValue: Self.Value = absoluteTolerance.value * abs(coefficient)
 
         guard toleranceValue.isFinite == true, lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -178,7 +178,8 @@ extension Measure: ApproximatelyEquatable {
         let difference: Self.Value = abs(lhsValue - rhsValue)
         let scale: Self.Value = max(abs(lhsValue), abs(rhsValue))
         let bound: Self.Value = max(toleranceValue, relativeTolerance * scale)
-        return difference.isFinite == true && difference <= bound
+        return difference.isFinite == true
+            && difference <= bound
     }
 }
 
@@ -211,9 +212,11 @@ extension Measure: CanonicallyEquatable {
             return false
         }
 
-        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
-        return lhsValue.isFinite == true && rhsValue.isFinite == true && lhsValue == rhsValue
+        let lhsValue: Self.Value = self.unit.scale.applied(at: self.value)
+        let rhsValue: Self.Value = other.unit.scale.applied(at: other.value)
+        return lhsValue.isFinite == true
+            && rhsValue.isFinite == true
+            && lhsValue == rhsValue
     }
 }
 
@@ -335,21 +338,22 @@ extension Measure: Convertible {
     /// - Returns: A measure expressed in the destination unit, or NaT when conversion cannot produce a finite result.
     public func converted(to unit: UnitType) -> Self {
         guard self.isNaT == false,
-            unit.coefficient.isFinite == true,
-            unit.coefficient > 0,
-            unit.constant.isFinite == true,
+            unit.hasValidScale == true,
             self.unit.isCompatible(with: unit) == true
         else {
             return .nat
         }
 
-        // Identical scales and offsets cancel; preserve the value without conversion rounding.
-        if self.unit.coefficient == unit.coefficient, self.unit.constant == unit.constant {
+        let source: Scale = self.unit.scale
+        let destination: Scale = unit.scale
+
+        // Preserve the reading when the evaluated scales match to avoid conversion rounding.
+        if source.isCanonicallyEqual(to: destination, as: Self.Value.self) {
             return .init(self.value, unit)
         }
 
-        let referenceValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let value: Self.Value = (referenceValue - unit.constant) / unit.coefficient
+        let referenceValue: Self.Value = source.applied(at: self.value)
+        let value: Self.Value = destination.inverseApplied(at: referenceValue)
 
         guard value.isFinite == true else {
             return .nat
@@ -436,16 +440,18 @@ where UnitType: Equatable {
             return false
         }
 
-        // Equal scales cancel when neither unit has an offset; avoid introducing conversion rounding.
-        if self.unit.coefficient == other.unit.coefficient,
-            self.unit.constant == 0,
-            other.unit.constant == 0
+        let lhsScale: Scale = self.unit.scale
+        let rhsScale: Scale = other.unit.scale
+
+        // Equal linear scales cancel, avoiding conversion rounding.
+        if lhsScale.linearity(as: Self.Value.self) == .linear,
+            lhsScale.isCanonicallyEqual(to: rhsScale, as: Self.Value.self) == true
         {
             return self.value.isDivisible(by: other.value)
         }
 
-        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
+        let lhsValue: Self.Value = lhsScale.applied(at: self.value)
+        let rhsValue: Self.Value = rhsScale.applied(at: other.value)
 
         guard lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -570,13 +576,18 @@ where UnitType: Equatable {
             return false
         }
 
-        // Equal scales cancel when neither unit has an offset; avoid introducing conversion rounding.
-        if self.unit.coefficient == other.unit.coefficient, self.unit.constant == 0, other.unit.constant == 0 {
+        let lhsScale: Scale = self.unit.scale
+        let rhsScale: Scale = other.unit.scale
+
+        // Equal linear scales cancel, avoiding conversion rounding.
+        if lhsScale.linearity(as: Self.Value.self) == .linear,
+            lhsScale.isCanonicallyEqual(to: rhsScale, as: Self.Value.self) == true
+        {
             return self.value.isMultiple(of: other.value)
         }
 
-        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
+        let lhsValue: Self.Value = lhsScale.applied(at: self.value)
+        let rhsValue: Self.Value = rhsScale.applied(at: other.value)
 
         guard lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -619,15 +630,15 @@ where UnitType: Equatable {
 extension Measure: RepresentableByNaT {
     public var isNaT: Bool {
         return self.value.isFinite == false
-            || self.unit.coefficient.isFinite == false
-            || self.unit.coefficient <= 0
-            || self.unit.constant.isFinite == false
+            || self.unit.hasValidScale == false
     }
 
     public static var nat: Self {
         let unit: UnitType = .init(
-            coefficient: .nan,
-            constant: .nan,
+            scale: Scale(
+                coefficient: NaN(),
+                constant: NaN()
+            ),
             symbol: "NaT"
         )
 
@@ -686,8 +697,7 @@ extension Measure: Validatable {
     public var isValid: Bool {
         /// A boolean value indicating whether this measure is within its dimension's valid range.
         var isWithinValidRange: Bool {
-            let baseValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-
+            let baseValue: Self.Value = self.unit.scale.applied(at: self.value)
             return self.unit.validRange.contains(baseValue)
         }
 

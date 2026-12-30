@@ -33,8 +33,8 @@ internal struct CompositeUnitMeasureInvertibleTests {
         let result: Measure<CompositeUnit>.Reciprocal = try #require(value.reciprocal)
         #expect(result.value == expected)
         #expect(result.unit.dimension == .init(length: -1))
-        #expect(result.unit.coefficient == 1.0)
-        #expect(result.unit.constant == 0.0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1.0)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0.0)
         #expect(value.isInvertible == true)
     }
 
@@ -78,8 +78,7 @@ extension CompositeUnitMeasureInvertibleTests {
     @Test("Reciprocal returns nil when coherent conversion overflows")
     internal func reciprocalReturnsNilWhenCoherentConversionOverflows() {
         let unit: CompositeUnit = .init(
-            coefficient: .greatestFiniteMagnitude,
-            constant: 0.0,
+            scale: Scale(coefficient: NumericsExtended.Power(2, 1_023)),
             symbol: "w"
         )
         let value: Measure<CompositeUnit> = .init(2.0, unit)

@@ -14,23 +14,24 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "second", symbol: "s")
 public struct Time {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(time: 1)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(time: 1)
 
     /// Returns a unit of electric charge by multiplying the specified units.
     ///
@@ -84,61 +85,77 @@ public struct Time {
 
     /// The millennium unit of time.
     public static let millennium: Self = .init(
-        coefficient: 3.1556952e+10,
+        scale: Scale(
+            coefficient: Product(Self.year.scale.coefficient, 1_000)
+        ),
         symbol: "mil"
     )
 
     /// The century unit of time.
     public static let century: Self = .init(
-        coefficient: 3.1556952e+9,
+        scale: Scale(
+            coefficient: Product(Self.year.scale.coefficient, 100)
+        ),
         symbol: "cent"
     )
 
     /// The decade unit of time.
     public static let decade: Self = .init(
-        coefficient: 3.1556952e+8,
+        scale: Scale(
+            coefficient: Product(Self.year.scale.coefficient, 10)
+        ),
         symbol: "dec"
     )
 
     /// The year unit of time.
     public static let year: Self = .init(
-        coefficient: 3.1556952e+7,
+        scale: Scale(coefficient: 31_556_952),
         symbol: "yr"
     )
 
     /// The quarter unit of time.
     public static let quarter: Self = .init(
-        coefficient: 7.889238e+6,
+        scale: Scale(
+            coefficient: Quotient(Self.year.scale.coefficient, 4)
+        ),
         symbol: "qr"
     )
 
     /// The month unit of time.
     public static let month: Self = .init(
-        coefficient: 2.629746e+6,
+        scale: Scale(
+            coefficient: Quotient(Self.year.scale.coefficient, 12)
+        ),
         symbol: "mo"
     )
 
     /// The week unit of time.
     public static let week: Self = .init(
-        coefficient: 6.04800e+5,
+        scale: Scale(
+            coefficient: Product(Self.day.scale.coefficient, 7)
+        ),
         symbol: "wk"
     )
 
     /// The day unit of time.
     public static let day: Self = .init(
-        coefficient: 8.64e+4,
+        scale: Scale(
+            coefficient: Product(Self.hour.scale.coefficient, 24)
+        ),
         symbol: "day"
     )
 
     /// The hour unit of time.
     public static let hour: Self = .init(
-        coefficient: 3.6e+3,
+        scale: Scale(
+            coefficient: Product(Self.minute.scale.coefficient, 60)
+        ),
         symbol: "h"
     )
 
     /// The minute unit of time.
     public static let minute: Self = .init(
-        coefficient: 6e+1,
+        scale: Scale(coefficient: 60),
         symbol: "min"
     )
 }

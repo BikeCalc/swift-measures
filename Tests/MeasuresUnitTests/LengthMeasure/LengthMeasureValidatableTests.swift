@@ -30,25 +30,30 @@ internal struct LengthMeasureValidatableTests {
     @Test(
         "Unit conversion parameters determine validity",
         arguments: [
-            (.init(1, .meter), true),
-            (.init(1, Length(coefficient: -1, symbol: "w")), false),
-            (.init(1, Length(coefficient: 1, constant: -1, symbol: "w")), true),
-            (.init(1, Length(coefficient: 0, symbol: "w")), false),
-            (.init(1, Length(coefficient: -0.0, symbol: "w")), false),
-            (.init(1, Length(coefficient: .infinity, symbol: "w")), false),
-            (.init(1, Length(coefficient: .negativeInfinity, symbol: "w")), false),
-            (.init(1, Length(coefficient: .nan, symbol: "w")), false),
-            (.init(1, Length(coefficient: .signalingNaN, symbol: "w")), false),
-            (.init(1, Length(coefficient: 1, constant: .infinity, symbol: "w")), false),
-            (.init(1, Length(coefficient: 1, constant: .negativeInfinity, symbol: "w")), false),
-            (.init(1, Length(coefficient: 1, constant: .nan, symbol: "w")), false),
-            (.init(1, Length(coefficient: 1, constant: .signalingNaN, symbol: "w")), false)
-        ] as Array<(Measure<Length>, Bool)>
+            (Scale(), true),
+            (Scale(constant: -1), true),
+            (Scale(coefficient: NaN()), false),
+            (Scale(coefficient: Quotient(0, 0)), false),
+            (Scale(coefficient: Quotient(1, 0)), false),
+            (Scale(coefficient: Quotient(-1, 0)), false),
+            (Scale(coefficient: 0), false),
+            (Scale(coefficient: Product(-1, 0)), false),
+            (Scale(coefficient: -1), false),
+            (Scale(constant: NaN()), false),
+            (Scale(constant: Quotient(0, 0)), false),
+            (Scale(constant: Quotient(1, 0)), false),
+            (Scale(constant: Quotient(-1, 0)), false)
+        ] as Array<(Scale, Bool)>
     )
     internal func unitConversionParametersDetermineValidity(
-        measure: Measure<Length>,
+        scale: Scale,
         expected: Bool
     ) {
+        let unit: Length = .init(
+            scale: scale,
+            symbol: "w"
+        )
+        let measure: Measure<Length> = .init(1, unit)
         let validatable: any Validatable = measure
         #expect(validatable.isValid == expected)
     }

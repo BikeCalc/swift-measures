@@ -30,25 +30,30 @@ internal struct CompositeUnitMeasureValidatableTests {
     @Test(
         "Unit conversion parameters determine validity",
         arguments: [
-            (.init(1, .meter), true),
-            (.init(1, CompositeUnit(coefficient: -1, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: 1, constant: -1, symbol: "w")), true),
-            (.init(1, CompositeUnit(coefficient: 0, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: -0.0, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: .infinity, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: .negativeInfinity, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: .nan, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: .signalingNaN, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: 1, constant: .infinity, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: 1, constant: .negativeInfinity, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: 1, constant: .nan, symbol: "w")), false),
-            (.init(1, CompositeUnit(coefficient: 1, constant: .signalingNaN, symbol: "w")), false)
-        ] as Array<(Measure<CompositeUnit>, Bool)>
+            (Scale(), true),
+            (Scale(constant: -1), true),
+            (Scale(coefficient: NaN()), false),
+            (Scale(coefficient: Quotient(0, 0)), false),
+            (Scale(coefficient: Quotient(1, 0)), false),
+            (Scale(coefficient: Quotient(-1, 0)), false),
+            (Scale(coefficient: 0), false),
+            (Scale(coefficient: Product(-1, 0)), false),
+            (Scale(coefficient: -1), false),
+            (Scale(constant: NaN()), false),
+            (Scale(constant: Quotient(0, 0)), false),
+            (Scale(constant: Quotient(1, 0)), false),
+            (Scale(constant: Quotient(-1, 0)), false)
+        ] as Array<(Scale, Bool)>
     )
     internal func unitConversionParametersDetermineValidity(
-        measure: Measure<CompositeUnit>,
+        scale: Scale,
         expected: Bool
     ) {
+        let unit: CompositeUnit = .init(
+            scale: scale,
+            symbol: "w"
+        )
+        let measure: Measure<CompositeUnit> = .init(1, unit)
         let validatable: any Validatable = measure
         #expect(validatable.isValid == expected)
     }
@@ -56,29 +61,27 @@ internal struct CompositeUnitMeasureValidatableTests {
     @Test(
         "Captured unit conversion parameters determine validity",
         arguments: [
-            (1.0, 0.0, true),
-            (0.01, -1.0, true),
-            (-1.0, 0.0, false),
-            (0.0, 0.0, false),
-            (-0.0, 0.0, false),
-            (.infinity, 0.0, false),
-            (.negativeInfinity, 0.0, false),
-            (.nan, 0.0, false),
-            (.signalingNaN, 0.0, false),
-            (1.0, .infinity, false),
-            (1.0, .negativeInfinity, false),
-            (1.0, .nan, false),
-            (1.0, .signalingNaN, false)
-        ] as Array<(Double, Double, Bool)>
+            (Scale(), true),
+            (Scale(coefficient: Quotient(1, 100), constant: -1), true),
+            (Scale(coefficient: NaN()), false),
+            (Scale(coefficient: Quotient(0, 0)), false),
+            (Scale(coefficient: Quotient(1, 0)), false),
+            (Scale(coefficient: Quotient(-1, 0)), false),
+            (Scale(coefficient: 0), false),
+            (Scale(coefficient: Product(-1, 0)), false),
+            (Scale(coefficient: -1), false),
+            (Scale(constant: NaN()), false),
+            (Scale(constant: Quotient(0, 0)), false),
+            (Scale(constant: Quotient(1, 0)), false),
+            (Scale(constant: Quotient(-1, 0)), false)
+        ] as Array<(Scale, Bool)>
     )
     internal func capturedUnitConversionParametersDetermineValidity(
-        coefficient: Double,
-        constant: Double,
+        scale: Scale,
         expected: Bool
     ) {
         let namedUnit: Length = .init(
-            coefficient: coefficient,
-            constant: constant,
+            scale: scale,
             symbol: "w"
         )
         let capturedUnit: CompositeUnit = .init(namedUnit)

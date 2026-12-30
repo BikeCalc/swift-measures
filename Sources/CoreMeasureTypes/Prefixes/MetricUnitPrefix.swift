@@ -6,6 +6,8 @@
 // See LICENSE.md for license information
 // See CONTRIBUTORS.txt for the list of Measures project authors
 
+import NumericsExtended
+
 /// A representation of a metric unit prefix.
 @frozen
 package enum MetricUnitPrefix: String {
@@ -86,59 +88,67 @@ package enum MetricUnitPrefix: String {
 }
 
 extension MetricUnitPrefix {
-    /// The multiplier represented by this prefix.
-    package var coefficient: Double {
+    /// The transformation from the prefixed unit to its unprefixed unit.
+    package var scale: Scale {
+        // Split the largest powers to keep each integer factor exact in Double. For small prefixes, divide once per
+        // factor instead of rounding after every division by ten.
         switch self {
         case .quetta:
-            return 1e30
+            return Scale(coefficient: Product(Power(10, 12), Power(10, 18)))
         case .ronna:
-            return 1e27
+            return Scale(coefficient: Product(Power(10, 12), Power(10, 15)))
         case .yotta:
-            return 1e24
+            return Scale(coefficient: Product(Power(10, 12), Power(10, 12)))
         case .zetta:
-            return 1e21
+            return Scale(coefficient: Power(10, 21))
         case .exa:
-            return 1e18
+            return Scale(coefficient: Power(10, 18))
         case .peta:
-            return 1e15
+            return Scale(coefficient: Power(10, 15))
         case .tera:
-            return 1e12
+            return Scale(coefficient: Power(10, 12))
         case .giga:
-            return 1e9
+            return Scale(coefficient: Power(10, 9))
         case .mega:
-            return 1e6
+            return Scale(coefficient: Power(10, 6))
         case .kilo:
-            return 1e3
+            return Scale(coefficient: Power(10, 3))
         case .hecto:
-            return 1e2
+            return Scale(coefficient: Power(10, 2))
         case .deca:
-            return 1e1
+            return Scale(coefficient: Power(10, 1))
         case .none:
-            return 1
+            return Scale()
         case .deci:
-            return 1e-1
+            return Scale(coefficient: Quotient(1, Power(10, 1)))
         case .centi:
-            return 1e-2
+            return Scale(coefficient: Quotient(1, Power(10, 2)))
         case .milli:
-            return 1e-3
+            return Scale(coefficient: Quotient(1, Power(10, 3)))
         case .micro:
-            return 1e-6
+            return Scale(coefficient: Quotient(1, Power(10, 6)))
         case .nano:
-            return 1e-9
+            return Scale(coefficient: Quotient(1, Power(10, 9)))
         case .pico:
-            return 1e-12
+            return Scale(coefficient: Quotient(1, Power(10, 12)))
         case .femto:
-            return 1e-15
+            return Scale(coefficient: Quotient(1, Power(10, 15)))
         case .atto:
-            return 1e-18
+            return Scale(coefficient: Quotient(1, Power(10, 18)))
         case .zepto:
-            return 1e-21
+            return Scale(coefficient: Quotient(1, Power(10, 21)))
         case .yocto:
-            return 1e-24
+            return Scale(
+                coefficient: Product(Quotient(1, Power(10, 12)), Quotient(1, Power(10, 12)))
+            )
         case .ronto:
-            return 1e-27
+            return Scale(
+                coefficient: Product(Quotient(1, Power(10, 12)), Quotient(1, Power(10, 15)))
+            )
         case .quecto:
-            return 1e-30
+            return Scale(
+                coefficient: Product(Quotient(1, Power(10, 12)), Quotient(1, Power(10, 18)))
+            )
         }
     }
 
@@ -199,20 +209,9 @@ extension MetricUnitPrefix {
     }
 }
 
-// MARK: - RawRepresentable
+// MARK: - CaseIterable
 
 extension MetricUnitPrefix: CaseIterable {}
-
-// MARK: - Comparable
-
-extension MetricUnitPrefix: Comparable {
-    package static func < (
-        _ lhs: Self,
-        _ rhs: Self
-    ) -> Bool {
-        return lhs.coefficient < rhs.coefficient
-    }
-}
 
 // MARK: - Equatable
 

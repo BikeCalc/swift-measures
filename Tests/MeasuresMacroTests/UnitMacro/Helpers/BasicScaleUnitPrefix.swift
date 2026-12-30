@@ -6,6 +6,8 @@
 // See LICENSE.md for license information
 // See CONTRIBUTORS.txt for the list of Measures project authors
 
+import Measures
+
 @testable import CoreMeasureTypes
 
 internal enum BasicScaleUnitPrefix: String {
@@ -13,14 +15,14 @@ internal enum BasicScaleUnitPrefix: String {
     case none = ""
     case small
 
-    internal var coefficient: Double {
+    internal var scale: Scale {
         switch self {
         case .large:
-            return 1e3
+            return Scale(coefficient: NumericsExtended.Power(10, 3))
         case .none:
-            return 1
+            return Scale()
         case .small:
-            return 1e-3
+            return Scale(coefficient: Quotient(1, NumericsExtended.Power(10, 3)))
         }
     }
 

@@ -14,27 +14,28 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "joule", symbol: "J")
 public struct Energy {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: 2,
         mass: 1,
         time: -2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of energy from the specified units.
     ///
@@ -48,7 +49,9 @@ public struct Energy {
         length: Length
     ) {
         self.init(
-            coefficient: force.coefficient * length.coefficient,
+            scale: Scale(
+                coefficient: Product(force.scale.coefficient, length.scale.coefficient)
+            ),
             symbol: force.symbol + "·" + length.symbol
         )
     }
@@ -65,7 +68,9 @@ public struct Energy {
         time: Time
     ) {
         self.init(
-            coefficient: power.coefficient * time.coefficient,
+            scale: Scale(
+                coefficient: Product(power.scale.coefficient, time.scale.coefficient)
+            ),
             symbol: power.symbol + "·" + time.symbol
         )
     }
@@ -144,13 +149,17 @@ public struct Energy {
 
     /// The foot-pound-force unit of energy.
     public static let footPoundForce: Self = .init(
-        coefficient: Force.poundForce.coefficient * Length.foot.coefficient,
+        scale: Scale(
+            coefficient: Product(Force.poundForce.scale.coefficient, Length.foot.scale.coefficient)
+        ),
         symbol: Length.foot.symbol + "·" + Force.poundForce.symbol
     )
 
     /// The British thermal unit based on the International Table calorie.
     public static let britishThermalUnitInternationalTable: Self = .init(
-        coefficient: 1_055.05585262,
+        scale: Scale(
+            coefficient: Quotient(52_752_792_631, 50_000_000)
+        ),
         symbol: "Btu (IT)"
     )
 
@@ -158,13 +167,17 @@ public struct Energy {
 
     /// The kilocalorie unit of energy.
     public static let kilocalorie: Self = .init(
-        coefficient: Self.calorie.coefficient * 1_000,
+        scale: Scale(
+            coefficient: Product(Self.calorie.scale.coefficient, 1_000)
+        ),
         symbol: "kcal"
     )
 
     /// The calorie unit of energy.
     public static let calorie: Self = .init(
-        coefficient: 4.184,
+        scale: Scale(
+            coefficient: Quotient(523, 125)
+        ),
         symbol: "cal"
     )
 }

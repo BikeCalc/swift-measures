@@ -36,7 +36,7 @@ internal struct CompositeUnitFactorValidator {
         ///   constant is finite.
         func hasValidConversions() -> Bool {
             for factor in self.factors
-            where factor.unit.hasValidConversion == false {
+            where factor.unit.scale.monotonicity(as: CompositeUnit.Value.self) != .strictlyIncreasing {
                 return false
             }
 
@@ -52,7 +52,7 @@ internal struct CompositeUnitFactorValidator {
                 .filter { $0.exponent != 0 }
 
             for factor in activeFactors
-            where factor.unit.constant != 0 {
+            where factor.unit.scale.linearity(as: CompositeUnit.Value.self) != .linear {
                 guard activeFactors.count == 1 else {
                     return false
                 }

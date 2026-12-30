@@ -19,9 +19,12 @@ internal struct ForceTests {
     @Test(
         "Multiplying by Length returns Energy",
         arguments: [
-            (.millinewton, .millimeter, .init(coefficient: 1e-6, symbol: "mN·mm")),
-            (.newton, .meter, .init(coefficient: 1, symbol: "N·m")),
-            (.kilonewton, .kilometer, .init(coefficient: 1e+6, symbol: "kN·km"))
+            (
+                .millinewton, .millimeter,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mN·mm")
+            ),
+            (.newton, .meter, .init(scale: Scale(), symbol: "N·m")),
+            (.kilonewton, .kilometer, .init(scale: Scale(coefficient: 1_000_000), symbol: "kN·km"))
         ] as Array<(Force, Length, Energy)>
     )
     internal func multiplyingByLengthReturnsEnergy(
@@ -30,17 +33,27 @@ internal struct ForceTests {
         expected: Energy
     ) {
         let result: Energy = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by Area returns Pressure",
         arguments: [
-            (.millinewton, .squareKilometer, .init(coefficient: 1e-9, symbol: "mN/km²")),
-            (.newton, .squareMeter, .init(coefficient: 1, symbol: "N/m²")),
-            (.kilonewton, .squareMillimeter, .init(coefficient: 1e+9, symbol: "kN/mm²"))
+            (
+                .millinewton, .squareKilometer,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000_000)), symbol: "mN/km²")
+            ),
+            (.newton, .squareMeter, .init(scale: Scale(), symbol: "N/m²")),
+            (
+                .kilonewton, .squareMillimeter,
+                .init(scale: Scale(coefficient: 1_000_000_000), symbol: "kN/mm²")
+            )
         ] as Array<(Force, Area, Pressure)>
     )
     internal func dividingByAreaReturnsPressure(
@@ -49,8 +62,12 @@ internal struct ForceTests {
         expected: Pressure
     ) {
         let result: Pressure = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

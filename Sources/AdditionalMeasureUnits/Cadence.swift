@@ -14,19 +14,20 @@ import NumericsExtended
 /// A unit for measuring cadence.
 @CaseIterableUnits
 public struct Cadence {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
 
@@ -35,7 +36,9 @@ public struct Cadence {
     /// - Parameter time: The time unit used for one revolution.
     private init(per time: Time) {
         self.init(
-            coefficient: Time.base.coefficient / time.coefficient,
+            scale: Scale(
+                coefficient: Quotient(Time.base.scale.coefficient, time.scale.coefficient)
+            ),
             symbol: "r/" + time.symbol
         )
     }

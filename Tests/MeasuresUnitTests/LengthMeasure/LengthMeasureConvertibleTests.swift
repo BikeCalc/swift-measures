@@ -19,13 +19,17 @@ internal struct LengthMeasureConvertibleTests {
     @Test("Identical conversions preserve the value and use the destination unit")
     internal func identicalConversionsPreserveValue() {
         let sourceUnit: Length = .init(
-            coefficient: 0.01,
-            constant: 1e20,
+            scale: Scale(
+                coefficient: Quotient(1, 100),
+                constant: NumericsExtended.Power(10, 20)
+            ),
             symbol: "source"
         )
         let destinationUnit: Length = .init(
-            coefficient: 0.01,
-            constant: 1e20,
+            scale: Scale(
+                coefficient: Quotient(1, 100),
+                constant: NumericsExtended.Power(10, 20)
+            ),
             symbol: "destination"
         )
         let source: Measure<Length> = .init(1, sourceUnit)
@@ -89,8 +93,7 @@ extension LengthMeasureConvertibleTests {
     internal func invalidDestinationProducesNaT() {
         let value: Measure<Length> = .init(1, .meter)
         let destination: Length = .init(
-            coefficient: 0,
-            constant: 0,
+            scale: Scale(coefficient: 0),
             symbol: "w"
         )
         let result: Measure<Length> = value.converted(to: destination)

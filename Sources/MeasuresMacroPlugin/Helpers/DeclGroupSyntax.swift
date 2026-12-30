@@ -9,20 +9,18 @@
 import SwiftSyntax
 
 extension DeclGroupSyntax {
-    /// A boolean value indicating whether this declaration contains the initializer required by a unit macro.
-    internal var hasUnitInitializer: Bool {
+    /// Returns a boolean value indicating whether the declaration contains an initializer with the given labels.
+    ///
+    /// - Parameter labels: The argument labels in declaration order.
+    /// - Returns: A boolean value indicating whether an initializer matches the labels.
+    internal func hasInitializer(labels: Array<String>) -> Bool {
         return self.memberBlock.members.contains { member in
             guard let initializer: InitializerDeclSyntax = member.decl.as(InitializerDeclSyntax.self) else {
                 return false
             }
 
             let parameters: FunctionParameterListSyntax = initializer.signature.parameterClause.parameters
-            let labels: Array<String> = parameters.map(\.firstName.text)
-            return labels == [
-                "coefficient",
-                "constant",
-                "symbol"
-            ]
+            return parameters.map(\.firstName.text) == labels
         }
     }
 

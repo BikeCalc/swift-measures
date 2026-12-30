@@ -14,32 +14,35 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "kelvin", symbol: "K")
 public struct ThermodynamicTemperature {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(thermodynamicTemperature: 1)
 
     public let validRange: ClosedRange<Self.Value> = .zero ... .infinity
 
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
+
     // MARK: Customary and Imperial Units
 
     /// The Fahrenheit unit of thermodynamic temperature.
     public static let fahrenheit: Self = .init(
-        coefficient: 5 / 9,
-        constant: 459.67 * 5 / 9,
+        scale: Scale(
+            coefficient: Quotient(5, 9),
+            constant: Quotient(Product(Quotient(45_967, 100), 5), 9)
+        ),
         symbol: "°F"
     )
 
@@ -47,8 +50,9 @@ public struct ThermodynamicTemperature {
 
     /// The celsius unit of thermodynamic temperature.
     public static let celsius: Self = .init(
-        coefficient: 1,
-        constant: 273.15,
+        scale: Scale(
+            constant: Quotient(27_315, 100)
+        ),
         symbol: "°C"
     )
 }

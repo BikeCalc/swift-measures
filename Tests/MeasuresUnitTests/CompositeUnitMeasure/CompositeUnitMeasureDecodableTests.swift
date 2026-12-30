@@ -22,36 +22,38 @@ internal struct CompositeUnitMeasureDecodableTests {
         arguments: [
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],"value":1}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                "value":1}
                 """,
                 .init(1, .meter)
             ),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":0.01,"dimension":{"length":1},"symbol":"cm"}}],\
-                "value":100}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":{"quot":{"divd":1,\
+                "divr":{"pow":{"base":10,"exp":2}}}},"cons":0},"symbol":"cm"}}],"value":100}
                 """,
                 .init(100, .centimeter)
             ),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":0.001,"dimension":{"length":1},"symbol":"mm"}}],\
-                "value":1000}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":{"quot":{"divd":1,\
+                "divr":{"pow":{"base":10,"exp":3}}}},"cons":0},"symbol":"mm"}}],"value":1000}
                 """,
                 .init(1_000, .millimeter)
             ),
             (#"{"unit":[],"value":1}"#, .init(1, .dimensionless)),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":1,"constant":273.15,\
-                "dimension":{"thermodynamic_temperature":1},"symbol":"°C"}}],"value":20}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":1,\
+                "cons":{"quot":{"divd":27315,"divr":100}}},"symbol":"°C"}}],"value":20}
                 """,
                 .init(20, CompositeUnit(ThermodynamicTemperature.celsius))
             ),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":0.0254,"dimension":{"length":1},"symbol":"in"}},\
-                {"exponent":-1,"unit":{"coefficient":60,"dimension":{"time":1},"symbol":"min"}}],"value":10}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":{"quot":{"divd":127,\
+                "divr":5000}},"cons":0},"symbol":"in"}},{"exponent":-1,"unit":{"dimension":{"time":1},\
+                "scale":{"coef":60,"cons":0},"symbol":"min"}}],"value":10}
                 """,
                 .init(10, CompositeUnit(Length.inch) / CompositeUnit(Time.minute))
             )
@@ -72,53 +74,71 @@ internal struct CompositeUnitMeasureDecodableTests {
     @Test(
         "Decode from JSON throws",
         arguments: [
+            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],"value":1}"#,
             #"{"value":1}"#,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}]}"#,
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}]}
+            """,
             #"{"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"symbol":"m"}}],"value":1}"#,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1}}}],"value":1}"#,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"symbol":"m"}}],"value":1}"#,
-            #"{"unit":[{"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],"value":1}"#,
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0}}}],"value":1}
+            """,
+            #"{"unit":[{"exponent":1,"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"}}],"value":1}"#,
+            """
+            {"unit":[{"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],"value":1}
+            """,
             #"{"unit":"m","value":1}"#,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],"value":"1"}"#,
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+            "value":"1"}
+            """,
             #"[1,"m"]"#,
             #"true"#,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":0,"constant":0,\
-            "dimension":{"thermodynamic_temperature":1},"symbol":"K"}}],"value":1}
+            {"unit":[{"exponent":1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":0,"cons":0},\
+            "symbol":"K"}}],"value":1}
             """,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":-1,"constant":0,\
-            "dimension":{"thermodynamic_temperature":1},"symbol":"K"}}],"value":1}
+            {"unit":[{"exponent":1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":-1,"cons":0},\
+            "symbol":"K"}}],"value":1}
             """,
             """
-            {"unit":[{"exponent":2,"unit":{"coefficient":1,"constant":273.15,\
-            "dimension":{"thermodynamic_temperature":1},"symbol":"K"}}],"value":1}
+            {"unit":[{"exponent":2,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":1,\
+            "cons":{"quot":{"divd":27315,"divr":100}}},"symbol":"K"}}],"value":1}
             """,
             """
-            {"unit":[{"exponent":-1,"unit":{"coefficient":1,"constant":273.15,\
-            "dimension":{"thermodynamic_temperature":1},"symbol":"K"}}],"value":1}
+            {"unit":[{"exponent":-1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":1,\
+            "cons":{"quot":{"divd":27315,"divr":100}}},"symbol":"K"}}],"value":1}
             """,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"constant":273.15,\
-            "dimension":{"thermodynamic_temperature":1},"symbol":"K"}},\
-            {"exponent":1,"unit":{"coefficient":1,\
-            "dimension":{"length":1},"symbol":"m"}}],"value":1}
+            {"unit":[{"exponent":1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":1,\
+            "cons":{"quot":{"divd":27315,"divr":100}}},"symbol":"K"}},{"exponent":1,"unit":{"dimension":{"length":1},\
+            "scale":{"coef":1,"cons":0},"symbol":"m"}}],"value":1}
             """,
             """
-            {"unit":[{"exponent":0,"unit":{"coefficient":0,"constant":0,\
-            "dimension":{"thermodynamic_temperature":1},"symbol":"K"}}],"value":1}
+            {"unit":[{"exponent":0,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":0,"cons":0},\
+            "symbol":"K"}}],"value":1}
             """,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"constant":"0","dimension":{"length":1},\
-            "symbol":"m"}}],"value":1}
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":"0"},"symbol":"m"}}],\
+            "value":1}
             """,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"constant":null,"dimension":{"length":1},\
-            "symbol":"m"}}],"value":1}
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":null},"symbol":"m"}}],\
+            "value":1}
             """,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":"1"},"symbol":"m"}}],"value":1}"#,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":null},"symbol":"m"}}],"value":1}"#,
-            #"{"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":0.5},"symbol":"m"}}],"value":1}"#
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":"1"},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+            "value":1}
+            """,
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":null},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+            "value":1}
+            """,
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":0.5},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+            "value":1}
+            """
         ] as Array<String>
     )
     internal func decodeFromJSONThrows(json: String) throws {
@@ -139,19 +159,19 @@ extension CompositeUnitMeasureDecodableTests {
         "Default JSON decoding rejects nonfinite strings",
         arguments: [
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
-            "symbol":"NaT"}}],"value":"nan"}
-            """,
-            """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+            {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
             "value":"nan"}
             """,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+            "value":"nan"}
+            """,
+            """
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
             "value":"inf"}
             """,
             """
-            {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+            {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
             "value":"-inf"}
             """
         ] as Array<String>
@@ -171,28 +191,28 @@ extension CompositeUnitMeasureDecodableTests {
         arguments: [
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":"nan","constant":"nan","dimension":{},\
-                "symbol":"NaT"}}],"value":"nan"}
+                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
+                "value":"nan"}
                 """,
                 .nat
             ),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
                 "value":"nan"}
                 """,
                 .init(Double.nan, .meter)
             ),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
                 "value":"inf"}
                 """,
                 .init(Double.infinity, .meter)
             ),
             (
                 """
-                {"unit":[{"exponent":1,"unit":{"coefficient":1,"dimension":{"length":1},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
                 "value":"-inf"}
                 """,
                 .init(Double.negativeInfinity, .meter)
@@ -222,9 +242,9 @@ extension CompositeUnitMeasureDecodableTests {
             #expect(result.value == expected.value)
         }
 
-        if expected.unit.coefficient.isNaN == true {
-            #expect(result.unit.coefficient.isNaN == true)
-            #expect(result.unit.constant.isNaN == true)
+        if expected.unit.scale.coefficient.evaluated(as: Double.self).isNaN == true {
+            #expect(result.unit.scale.coefficient.evaluated(as: Double.self).isNaN == true)
+            #expect(result.unit.scale.constant.evaluated(as: Double.self).isNaN == true)
             #expect(result.unit.symbol == expected.unit.symbol)
         } else {
             #expect(result.unit == expected.unit)

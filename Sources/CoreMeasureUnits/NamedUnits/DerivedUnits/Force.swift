@@ -14,27 +14,28 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "newton", symbol: "N")
 public struct Force {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: 1,
         mass: 1,
         time: -2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of force from the specified units.
     ///
@@ -48,7 +49,9 @@ public struct Force {
         acceleration: Acceleration
     ) {
         self.init(
-            coefficient: mass.coefficient * acceleration.coefficient,
+            scale: Scale(
+                coefficient: Product(mass.scale.coefficient, acceleration.scale.coefficient)
+            ),
             symbol: mass.symbol + "·" + acceleration.symbol
         )
     }
@@ -97,7 +100,9 @@ public struct Force {
 
     /// The pound-force unit of force.
     public static let poundForce: Self = .init(
-        coefficient: Mass.pound.coefficient * 9.80665,
+        scale: Scale(
+            coefficient: Product(Mass.pound.scale.coefficient, Self.gravity.scale.coefficient)
+        ),
         symbol: "lbf"
     )
 
@@ -105,7 +110,9 @@ public struct Force {
 
     /// The gravity unit of force.
     public static let gravity: Self = .init(
-        coefficient: 9.80665 * Mass.kilogram.coefficient,
+        scale: Scale(
+            coefficient: Quotient(196_133, 20_000)
+        ),
         symbol: "G"
     )
 }

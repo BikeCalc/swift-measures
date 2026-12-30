@@ -9,8 +9,8 @@
 /// A prefix that scales a unit and contributes to its name and symbol.
 package protocol UnitPrefix
 where Self: CaseIterable & Equatable & RawRepresentable, Self.RawValue == String {
-    /// The multiplier represented by this prefix.
-    var coefficient: Double { get }
+    /// The transformation from the prefixed unit to its unprefixed unit.
+    var scale: Scale { get }
 
     /// The symbol prepended to the unprefixed unit symbol.
     var symbol: String { get }

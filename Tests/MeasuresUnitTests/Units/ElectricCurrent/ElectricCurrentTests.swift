@@ -19,9 +19,12 @@ internal struct ElectricCurrentTests {
     @Test(
         "Multiplying by Time returns ElectricCharge",
         arguments: [
-            (.milliampere, .millisecond, .init(coefficient: 1e-6, symbol: "mA·ms")),
-            (.ampere, .second, .init(coefficient: 1, symbol: "A·s")),
-            (.kiloampere, .kilosecond, .init(coefficient: 1e+6, symbol: "kA·ks"))
+            (
+                .milliampere, .millisecond,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mA·ms")
+            ),
+            (.ampere, .second, .init(scale: Scale(), symbol: "A·s")),
+            (.kiloampere, .kilosecond, .init(scale: Scale(coefficient: 1_000_000), symbol: "kA·ks"))
         ] as Array<(ElectricCurrent, Time, ElectricCharge)>
     )
     internal func multiplyingByTimeReturnsElectricCharge(
@@ -30,17 +33,24 @@ internal struct ElectricCurrentTests {
         expected: ElectricCharge
     ) {
         let result: ElectricCharge = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by ElectricPotential returns ElectricConductance",
         arguments: [
-            (.milliampere, .kilovolt, .init(coefficient: 1e-6, symbol: "mA/kV")),
-            (.ampere, .volt, .init(coefficient: 1, symbol: "A/V")),
-            (.kiloampere, .millivolt, .init(coefficient: 1e+6, symbol: "kA/mV"))
+            (
+                .milliampere, .kilovolt,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mA/kV")
+            ),
+            (.ampere, .volt, .init(scale: Scale(), symbol: "A/V")),
+            (.kiloampere, .millivolt, .init(scale: Scale(coefficient: 1_000_000), symbol: "kA/mV"))
         ] as Array<(ElectricCurrent, ElectricPotential, ElectricConductance)>
     )
     internal func dividingByElectricPotentialReturnsElectricConductance(
@@ -49,8 +59,12 @@ internal struct ElectricCurrentTests {
         expected: ElectricConductance
     ) {
         let result: ElectricConductance = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

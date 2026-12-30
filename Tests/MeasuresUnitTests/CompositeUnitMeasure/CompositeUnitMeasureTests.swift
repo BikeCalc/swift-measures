@@ -96,8 +96,8 @@ internal struct CompositeUnitMeasureTests {
     ) {
         let result: Measure<CompositeUnit> = multiplicand * multiplier
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -111,8 +111,8 @@ internal struct CompositeUnitMeasureTests {
     ) throws {
         let result: Measure<CompositeUnit> = try multiplicand.multiplying(by: multiplier)
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -127,8 +127,8 @@ internal struct CompositeUnitMeasureTests {
         var result: Measure<CompositeUnit> = multiplicand
         result *= multiplier
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -143,8 +143,8 @@ internal struct CompositeUnitMeasureTests {
         var result: Measure<CompositeUnit> = multiplicand
         try result.multiply(by: multiplier)
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -158,8 +158,8 @@ internal struct CompositeUnitMeasureTests {
     ) {
         let result: Measure<CompositeUnit> = dividend / divisor
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -173,8 +173,8 @@ internal struct CompositeUnitMeasureTests {
     ) throws {
         let result: Measure<CompositeUnit> = try dividend.dividing(by: divisor)
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -189,8 +189,8 @@ internal struct CompositeUnitMeasureTests {
         var result: Measure<CompositeUnit> = dividend
         result /= divisor
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -205,8 +205,8 @@ internal struct CompositeUnitMeasureTests {
         var result: Measure<CompositeUnit> = dividend
         try result.divide(by: divisor)
         #expect(result.isCanonicallyEqual(to: expected) == true)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 }
 

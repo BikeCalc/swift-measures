@@ -17,6 +17,7 @@ internal struct CompositeUnitNormalizableTests {
 
     private static let normalizationArguments: [(CompositeUnit, Array<CompositeUnit.Factor>)] = [
         (.init(Time.second) * .meter, [.init(Length.meter, 1), .init(Time.second, 1)]),
+        (.meter * .kilometer, [.init(Length.kilometer, 1), .init(Length.meter, 1)]),
         (.meter * .centimeter, [.init(Length.centimeter, 1), .init(Length.meter, 1)]),
         (.meter * (.meter ** -1) * .meter, [.init(Length.meter, -1), .init(Length.meter, 1), .init(Length.meter, 1)]),
         (.meter, [.init(Length.meter, 1)]),
@@ -38,6 +39,8 @@ internal struct CompositeUnitNormalizableTests {
         "Is normalized",
         arguments: [
             (.init(Time.second) * .meter, false),
+            (.meter * .kilometer, false),
+            (.kilometer * .meter, true),
             (.meter * .centimeter, false),
             (.meter * (.meter ** -1) * .meter, false),
             (.meter, true),

@@ -84,8 +84,8 @@ internal struct LengthMeasureRaisableTests {
         #expect(result.isNaT == false)
         #expect(result.value == value)
         #expect(result.unit.dimension == dimension)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 
     @Test(
@@ -102,8 +102,8 @@ internal struct LengthMeasureRaisableTests {
         #expect(result.isNaT == false)
         #expect(result.value == value)
         #expect(result.unit.dimension == dimension)
-        #expect(result.unit.coefficient == 1)
-        #expect(result.unit.constant == 0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0)
     }
 }
 

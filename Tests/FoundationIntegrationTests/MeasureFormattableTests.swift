@@ -87,21 +87,17 @@ extension MeasureFormattableTests {
     @Test(
         "Formatting invalid unit conversion parameters produce only NaT",
         arguments: [
-            (.nan, 0.0),
-            (.infinity, 0.0),
-            (0.0, 0.0),
-            (-1.0, 0.0),
-            (1.0, .nan),
-            (1.0, .infinity)
-        ] as Array<(Double, Double)>
+            Scale(coefficient: NaN()),
+            Scale(coefficient: Quotient(1, 0)),
+            Scale(coefficient: 0),
+            Scale(coefficient: -1),
+            Scale(constant: NaN()),
+            Scale(constant: Quotient(1, 0))
+        ] as Array<Scale>
     )
-    internal func formattingInvalidUnit(
-        coefficient: Double,
-        constant: Double
-    ) {
+    internal func formattingInvalidUnit(scale: Scale) {
         let unit: Length = .init(
-            coefficient: coefficient,
-            constant: constant,
+            scale: scale,
             symbol: ""
         )
         let measure: Measure<Length> = .init(12, unit)

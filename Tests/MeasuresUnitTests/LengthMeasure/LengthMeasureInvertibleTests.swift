@@ -32,8 +32,8 @@ internal struct LengthMeasureInvertibleTests {
         let result: Measure<Length>.Reciprocal = try #require(value.reciprocal)
         #expect(result.value == expected)
         #expect(result.unit.dimension == .init(length: -1))
-        #expect(result.unit.coefficient == 1.0)
-        #expect(result.unit.constant == 0.0)
+        #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1.0)
+        #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0.0)
         #expect(value.isInvertible == true)
     }
 

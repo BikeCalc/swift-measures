@@ -19,9 +19,12 @@ internal struct EnergyTests {
     @Test(
         "Dividing by Mass returns AbsorbedDose",
         arguments: [
-            (.millijoule, .megagram, .init(coefficient: 1e-6, symbol: "mJ/Mg")),
-            (.joule, .kilogram, .init(coefficient: 1, symbol: "J/kg")),
-            (.kilojoule, .gram, .init(coefficient: 1e+6, symbol: "kJ/g"))
+            (
+                .millijoule, .megagram,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mJ/Mg")
+            ),
+            (.joule, .kilogram, .init(scale: Scale(), symbol: "J/kg")),
+            (.kilojoule, .gram, .init(scale: Scale(coefficient: 1_000_000), symbol: "kJ/g"))
         ] as Array<(Energy, Mass, AbsorbedDose)>
     )
     internal func dividingByMassReturnsAbsorbedDose(
@@ -30,17 +33,24 @@ internal struct EnergyTests {
         expected: AbsorbedDose
     ) {
         let result: AbsorbedDose = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by Time returns Power",
         arguments: [
-            (.millijoule, .kilosecond, .init(coefficient: 1e-6, symbol: "mJ/ks")),
-            (.joule, .second, .init(coefficient: 1, symbol: "J/s")),
-            (.kilojoule, .millisecond, .init(coefficient: 1e+6, symbol: "kJ/ms"))
+            (
+                .millijoule, .kilosecond,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mJ/ks")
+            ),
+            (.joule, .second, .init(scale: Scale(), symbol: "J/s")),
+            (.kilojoule, .millisecond, .init(scale: Scale(coefficient: 1_000_000), symbol: "kJ/ms"))
         ] as Array<(Energy, Time, Power)>
     )
     internal func dividingByTimeReturnsPower(
@@ -49,8 +59,12 @@ internal struct EnergyTests {
         expected: Power
     ) {
         let result: Power = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

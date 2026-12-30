@@ -14,23 +14,24 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "lumen", symbol: "lm")
 public struct LuminousFlux {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(luminousIntensity: 1)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(luminousIntensity: 1)
 
     /// Returns a unit of illuminance by dividing the specified units.
     ///

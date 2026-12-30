@@ -97,8 +97,8 @@ extension CompositeUnitCanonicalizableTests {
         let unit: CompositeUnit = Measure<CompositeUnit>.nat.unit
         let result: CompositeUnit = unit.canonicalized()
         #expect(unit.isCanonicalizable == true)
-        #expect(result.coefficient.isNaN == true)
-        #expect(result.constant.isNaN == true)
+        #expect(result.scale.coefficient.evaluated(as: CompositeUnit.Value.self).isNaN == true)
+        #expect(result.scale.constant.evaluated(as: CompositeUnit.Value.self).isNaN == true)
         #expect(result.symbol == unit.symbol)
     }
 }
@@ -108,7 +108,7 @@ extension CompositeUnitCanonicalizableTests {
 extension CompositeUnitCanonicalizableTests {
     @Test("Invalid scales are preserved")
     internal func invalidScalesArePreserved() {
-        let unit: CompositeUnit = .init(coefficient: 0, symbol: "invalid")
+        let unit: CompositeUnit = .init(scale: Scale(coefficient: 0), symbol: "invalid")
         let result: CompositeUnit = unit.canonicalized()
         #expect(unit.isCanonicalizable == true)
         #expect(result == unit)

@@ -190,7 +190,8 @@ internal struct CompositeUnitSymbolFormatter {
                     || Self.SuperscriptToken(rawValue: rawValue) != nil
             }
 
-            return containsSyntax == true && enclosesWholeLabel == false
+            return containsSyntax == true
+                && enclosesWholeLabel == false
         }
 
         /// Formats a factor, grouping its symbol when needed and appending its signed exponent.

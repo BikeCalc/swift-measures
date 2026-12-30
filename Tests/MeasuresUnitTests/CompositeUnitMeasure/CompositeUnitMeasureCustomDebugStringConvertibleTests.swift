@@ -20,7 +20,9 @@ internal struct CompositeUnitMeasureCustomDebugStringConvertibleTests {
             (
                 .init(1, .meter),
                 """
-                Measure<CompositeUnit>(1.0, CompositeUnit(coefficient: 1.0, constant: 0.0, symbol: "m", dimension: \
+                Measure<CompositeUnit>(1.0, CompositeUnit(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1, constant: 0), symbol: "m", dimension: \
                 Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -28,7 +30,9 @@ internal struct CompositeUnitMeasureCustomDebugStringConvertibleTests {
             (
                 .init(-1, .meter),
                 """
-                Measure<CompositeUnit>(-1.0, CompositeUnit(coefficient: 1.0, constant: 0.0, symbol: "m", dimension: \
+                Measure<CompositeUnit>(-1.0, CompositeUnit(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1, constant: 0), symbol: "m", dimension: \
                 Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -36,7 +40,9 @@ internal struct CompositeUnitMeasureCustomDebugStringConvertibleTests {
             (
                 .init(100, .centimeter),
                 """
-                Measure<CompositeUnit>(100.0, CompositeUnit(coefficient: 0.01, constant: 0.0, symbol: "cm", dimension: \
+                Measure<CompositeUnit>(100.0, CompositeUnit(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1 / 10^2, constant: 0), symbol: "cm", dimension: \
                 Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -44,7 +50,9 @@ internal struct CompositeUnitMeasureCustomDebugStringConvertibleTests {
             (
                 .init(1, .dimensionless),
                 """
-                Measure<CompositeUnit>(1.0, CompositeUnit(coefficient: 1.0, constant: 0.0, symbol: "", dimension: \
+                Measure<CompositeUnit>(1.0, CompositeUnit(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1, constant: 0), symbol: "", dimension: \
                 Dimension(length: 0, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -66,7 +74,9 @@ extension CompositeUnitMeasureCustomDebugStringConvertibleTests {
     internal func natDebugDescriptionPreservesDiagnostics() {
         let value: Measure<CompositeUnit> = .nat
         let expected: String = """
-            Measure<CompositeUnit>(nan, CompositeUnit(coefficient: nan, constant: nan, symbol: "NaT", dimension: \
+            Measure<CompositeUnit>(nan, CompositeUnit(scale: \
+            AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+            coefficient: NaN, constant: NaN), symbol: "NaT", dimension: \
             Dimension(length: 0, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
             substanceAmount: 0, luminousIntensity: 0)))
             """

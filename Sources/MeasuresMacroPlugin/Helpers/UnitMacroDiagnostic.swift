@@ -72,7 +72,7 @@ extension UnitMacroDiagnostic: DiagnosticMessage {
         case .literalRequired(let argument):
             return "The \(argument) must be a string literal."
         case .initializerRequired:
-            return "The structure must declare an initializer with coefficient, constant and symbol parameters."
+            return "The structure must declare init(scale:symbol:)."
         case .structOnly(let macro):
             return "@\(macro) can only be attached to a structure."
         }

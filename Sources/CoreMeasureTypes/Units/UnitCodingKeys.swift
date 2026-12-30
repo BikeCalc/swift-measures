@@ -8,11 +8,8 @@
 
 /// The keys used to encode and decode a unit.
 package enum UnitCodingKeys: String, CodingKey {
-    /// The multiplicative scale relative to the reference unit.
-    case coefficient
-
-    /// The additive offset applied after scaling.
-    case constant
+    /// The transformation to the reference unit.
+    case scale
 
     /// The display symbol for the unit.
     case symbol

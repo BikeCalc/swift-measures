@@ -14,26 +14,27 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "katal", symbol: "kat")
 public struct CatalyticActivity {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         time: -1,
         substanceAmount: 1
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of catalytic activity from the specified units.
     ///
@@ -47,7 +48,9 @@ public struct CatalyticActivity {
         time: Time
     ) {
         self.init(
-            coefficient: substanceAmount.coefficient * (1 / time.coefficient),
+            scale: Scale(
+                coefficient: Product(substanceAmount.scale.coefficient, Quotient(1, time.scale.coefficient))
+            ),
             symbol: substanceAmount.symbol + "/" + time.symbol
         )
     }

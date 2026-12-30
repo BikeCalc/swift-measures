@@ -19,9 +19,12 @@ internal struct TimeTests {
     @Test(
         "Multiplying by ElectricCurrent returns ElectricCharge",
         arguments: [
-            (.millisecond, .milliampere, .init(coefficient: 1e-6, symbol: "mA·ms")),
-            (.second, .ampere, .init(coefficient: 1, symbol: "A·s")),
-            (.kilosecond, .kiloampere, .init(coefficient: 1e+6, symbol: "kA·ks"))
+            (
+                .millisecond, .milliampere,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mA·ms")
+            ),
+            (.second, .ampere, .init(scale: Scale(), symbol: "A·s")),
+            (.kilosecond, .kiloampere, .init(scale: Scale(coefficient: 1_000_000), symbol: "kA·ks"))
         ] as Array<(Time, ElectricCurrent, ElectricCharge)>
     )
     internal func multiplyingByElectricCurrentReturnsElectricCharge(
@@ -30,17 +33,24 @@ internal struct TimeTests {
         expected: ElectricCharge
     ) {
         let result: ElectricCharge = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Multiplying by ElectricPotential returns MagneticFlux",
         arguments: [
-            (.millisecond, .millivolt, .init(coefficient: 1e-6, symbol: "mV·ms")),
-            (.second, .volt, .init(coefficient: 1, symbol: "V·s")),
-            (.kilosecond, .kilovolt, .init(coefficient: 1e+6, symbol: "kV·ks"))
+            (
+                .millisecond, .millivolt,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mV·ms")
+            ),
+            (.second, .volt, .init(scale: Scale(), symbol: "V·s")),
+            (.kilosecond, .kilovolt, .init(scale: Scale(coefficient: 1_000_000), symbol: "kV·ks"))
         ] as Array<(Time, ElectricPotential, MagneticFlux)>
     )
     internal func multiplyingByElectricPotentialReturnsMagneticFlux(
@@ -49,17 +59,24 @@ internal struct TimeTests {
         expected: MagneticFlux
     ) {
         let result: MagneticFlux = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Multiplying by Power returns Energy",
         arguments: [
-            (.millisecond, .milliwatt, .init(coefficient: 1e-6, symbol: "mW·ms")),
-            (.second, .watt, .init(coefficient: 1, symbol: "W·s")),
-            (.kilosecond, .kilowatt, .init(coefficient: 1e+6, symbol: "kW·ks"))
+            (
+                .millisecond, .milliwatt,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mW·ms")
+            ),
+            (.second, .watt, .init(scale: Scale(), symbol: "W·s")),
+            (.kilosecond, .kilowatt, .init(scale: Scale(coefficient: 1_000_000), symbol: "kW·ks"))
         ] as Array<(Time, Power, Energy)>
     )
     internal func multiplyingByPowerReturnsEnergy(
@@ -68,8 +85,12 @@ internal struct TimeTests {
         expected: Energy
     ) {
         let result: Energy = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

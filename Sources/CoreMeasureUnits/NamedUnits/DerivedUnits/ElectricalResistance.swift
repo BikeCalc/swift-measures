@@ -14,21 +14,9 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "ohm", symbol: "Ω")
 public struct ElectricalResistance {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: 2,
@@ -36,6 +24,19 @@ public struct ElectricalResistance {
         time: -3,
         electricCurrent: -2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of electrical resistance from the specified units.
     ///
@@ -49,7 +50,12 @@ public struct ElectricalResistance {
         electricCurrent: ElectricCurrent
     ) {
         self.init(
-            coefficient: electricPotential.coefficient * (1 / electricCurrent.coefficient),
+            scale: Scale(
+                coefficient: Product(
+                    electricPotential.scale.coefficient,
+                    Quotient(1, electricCurrent.scale.coefficient)
+                )
+            ),
             symbol: electricPotential.symbol + "/" + electricCurrent.symbol
         )
     }

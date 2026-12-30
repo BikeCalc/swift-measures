@@ -14,30 +14,33 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "becquerel", symbol: "Bq")
 public struct Radioactivity {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(time: -1)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(time: -1)
 
     /// Creates a unit of radioactivity expressed in decays per the specified time unit.
     ///
     /// - Parameter time: The time unit used as the denominator.
     internal init(per time: Time) {
         self.init(
-            coefficient: 1 / time.coefficient,
+            scale: Scale(
+                coefficient: Quotient(1, time.scale.coefficient)
+            ),
             symbol: "1/" + time.symbol
         )
     }

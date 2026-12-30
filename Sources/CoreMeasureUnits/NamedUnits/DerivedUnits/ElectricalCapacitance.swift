@@ -14,21 +14,9 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "farad", symbol: "F")
 public struct ElectricalCapacitance {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: -2,
@@ -36,6 +24,19 @@ public struct ElectricalCapacitance {
         time: 4,
         electricCurrent: 2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of electrical capacitance from the specified units.
     ///
@@ -49,7 +50,12 @@ public struct ElectricalCapacitance {
         electricPotential: ElectricPotential
     ) {
         self.init(
-            coefficient: electricCharge.coefficient * (1 / electricPotential.coefficient),
+            scale: Scale(
+                coefficient: Product(
+                    electricCharge.scale.coefficient,
+                    Quotient(1, electricPotential.scale.coefficient)
+                )
+            ),
             symbol: electricCharge.symbol + "/" + electricPotential.symbol
         )
     }

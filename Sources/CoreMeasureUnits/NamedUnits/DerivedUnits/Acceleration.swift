@@ -13,26 +13,27 @@ import NumericsExtended
 /// A unit of measure for acceleration.
 @CaseIterableUnits
 public struct Acceleration {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: 1,
         time: -2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of acceleration from the specified units.
     ///
@@ -46,7 +47,9 @@ public struct Acceleration {
         time: Time
     ) {
         self.init(
-            coefficient: speed.coefficient * (1 / time.coefficient),
+            scale: Scale(
+                coefficient: Product(speed.scale.coefficient, Quotient(1, time.scale.coefficient))
+            ),
             symbol: speed.symbol + "/" + time.symbol
         )
     }
@@ -61,7 +64,12 @@ public struct Acceleration {
         perSquare time: Time
     ) {
         self.init(
-            coefficient: length.coefficient / (time.coefficient * time.coefficient),
+            scale: Scale(
+                coefficient: Quotient(
+                    length.scale.coefficient,
+                    NumericsExtended.Power(time.scale.coefficient, 2)
+                )
+            ),
             symbol: length.symbol + "/" + time.symbol + "²"
         )
     }

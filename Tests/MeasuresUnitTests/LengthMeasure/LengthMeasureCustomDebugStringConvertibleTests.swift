@@ -20,7 +20,9 @@ internal struct LengthMeasureCustomDebugStringConvertibleTests {
             (
                 .init(1, .meter),
                 """
-                Measure<Length>(1.0, Length(coefficient: 1.0, constant: 0.0, symbol: "m", dimension: \
+                Measure<Length>(1.0, Length(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1, constant: 0), symbol: "m", dimension: \
                 Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -28,7 +30,9 @@ internal struct LengthMeasureCustomDebugStringConvertibleTests {
             (
                 .init(-1, .meter),
                 """
-                Measure<Length>(-1.0, Length(coefficient: 1.0, constant: 0.0, symbol: "m", dimension: \
+                Measure<Length>(-1.0, Length(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1, constant: 0), symbol: "m", dimension: \
                 Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -36,7 +40,9 @@ internal struct LengthMeasureCustomDebugStringConvertibleTests {
             (
                 .init(100, .centimeter),
                 """
-                Measure<Length>(100.0, Length(coefficient: 0.01, constant: 0.0, symbol: "cm", dimension: \
+                Measure<Length>(100.0, Length(scale: \
+                AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+                coefficient: 1 / 10^2, constant: 0), symbol: "cm", dimension: \
                 Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
                 substanceAmount: 0, luminousIntensity: 0)))
                 """
@@ -58,7 +64,9 @@ extension LengthMeasureCustomDebugStringConvertibleTests {
     internal func natDebugDescriptionPreservesDiagnostics() {
         let value: Measure<Length> = .nat
         let expected: String = """
-            Measure<Length>(nan, Length(coefficient: nan, constant: nan, symbol: "NaT", dimension: \
+            Measure<Length>(nan, Length(scale: \
+            AffineTransformation<AnyMathematicalExpression, AnyMathematicalExpression>(\
+            coefficient: NaN, constant: NaN), symbol: "NaT", dimension: \
             Dimension(length: 1, mass: 0, time: 0, electricCurrent: 0, thermodynamicTemperature: 0, \
             substanceAmount: 0, luminousIntensity: 0)))
             """

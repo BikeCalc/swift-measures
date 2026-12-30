@@ -19,9 +19,21 @@ internal struct LengthMeasureEncodableTests {
     @Test(
         "Encode to JSON succeeds",
         arguments: [
-            (.init(1, .meter), #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#),
-            (.init(100, .centimeter), #"{"unit":{"coefficient":0.01,"constant":0,"symbol":"cm"},"value":100}"#),
-            (.init(-2, .yard), #"{"unit":{"coefficient":0.9144,"constant":0,"symbol":"yd"},"value":-2}"#)
+            (.init(1, .meter), #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":1}"#),
+            (
+                .init(100, .centimeter),
+                """
+                {"unit":{"scale":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0},\
+                "symbol":"cm"},"value":100}
+                """
+            ),
+            (
+                .init(-2, .yard),
+                """
+                {"unit":{"scale":{"coef":{"prod":{"muld":{"quot":{"divd":127,"divr":5000}},"mulr":36}},"cons":0},\
+                "symbol":"yd"},"value":-2}
+                """
+            )
         ] as Array<(Measure<Length>, String)>
     )
     internal func encodeToJSONSucceeds(
@@ -59,19 +71,19 @@ extension LengthMeasureEncodableTests {
         arguments: [
             (
                 .nat,
-                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
+                #"{"unit":{"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.nan, .meter),
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#
+                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"nan"}"#
             ),
             (
                 .init(Double.infinity, .meter),
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#
+                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"inf"}"#
             ),
             (
                 .init(Double.negativeInfinity, .meter),
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#
+                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"-inf"}"#
             )
         ] as Array<(Measure<Length>, String)>
     )

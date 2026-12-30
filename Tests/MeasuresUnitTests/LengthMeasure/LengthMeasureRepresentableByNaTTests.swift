@@ -22,18 +22,17 @@ extension LengthMeasureRepresentableByNaTTests {
         "Finite values with valid conversion parameters are not NaT",
         arguments: [-1.0, -0.0, 0.0, 1.0] as Array<Double>,
         [
-            (1.0, 0.0),
-            (2.0, -1.0),
-            (0.5, 1.0)
-        ] as Array<(Double, Double)>
+            Scale(),
+            Scale(coefficient: 2, constant: -1),
+            Scale(coefficient: Quotient(1, 2), constant: 1)
+        ] as Array<Scale>
     )
     internal func finiteValuesAreNotNaT(
         value: Double,
-        conversion: (Double, Double)
+        scale: Scale
     ) {
         let unit: Length = .init(
-            coefficient: conversion.0,
-            constant: conversion.1,
+            scale: scale,
             symbol: "w"
         )
         let measure: Measure<Length> = .init(value, unit)
@@ -49,8 +48,8 @@ extension LengthMeasureRepresentableByNaTTests {
         let measure: Measure<Length> = genericNaT()
         #expect(measure.isNaT == true)
         #expect(measure.value.isNaN == true)
-        #expect(measure.unit.coefficient.isNaN == true)
-        #expect(measure.unit.constant.isNaN == true)
+        #expect(measure.unit.scale.coefficient.evaluated(as: Double.self).isNaN == true)
+        #expect(measure.unit.scale.constant.evaluated(as: Double.self).isNaN == true)
         #expect(measure.unit.symbol == "NaT")
         #expect(measure.unit.dimension == Dimension(length: 1))
     }
@@ -72,26 +71,22 @@ extension LengthMeasureRepresentableByNaTTests {
     @Test(
         "Invalid conversion parameters are NaT",
         arguments: [
-            (.nan, 0.0),
-            (.signalingNaN, 0.0),
-            (.infinity, 0.0),
-            (.negativeInfinity, 0.0),
-            (0.0, 0.0),
-            (-0.0, 0.0),
-            (-1.0, 0.0),
-            (1.0, .nan),
-            (1.0, .signalingNaN),
-            (1.0, .infinity),
-            (1.0, .negativeInfinity)
-        ] as Array<(Double, Double)>
+            Scale(coefficient: NaN()),
+            Scale(coefficient: Quotient(0, 0)),
+            Scale(coefficient: Quotient(1, 0)),
+            Scale(coefficient: Quotient(-1, 0)),
+            Scale(coefficient: 0),
+            Scale(coefficient: Product(-1, 0)),
+            Scale(coefficient: -1),
+            Scale(constant: NaN()),
+            Scale(constant: Quotient(0, 0)),
+            Scale(constant: Quotient(1, 0)),
+            Scale(constant: Quotient(-1, 0))
+        ] as Array<Scale>
     )
-    internal func invalidConversionParametersAreNaT(
-        coefficient: Double,
-        constant: Double
-    ) {
+    internal func invalidConversionParametersAreNaT(scale: Scale) {
         let unit: Length = .init(
-            coefficient: coefficient,
-            constant: constant,
+            scale: scale,
             symbol: "w"
         )
         let measure: Measure<Length> = .init(1, unit)

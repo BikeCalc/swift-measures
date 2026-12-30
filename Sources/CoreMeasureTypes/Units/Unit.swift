@@ -10,8 +10,8 @@ import NumericsExtended
 
 /// A unit with an affine conversion to its reference scale.
 ///
-/// Reference values are calculated as `value * coefficient + constant`. Conversion to another compatible unit subtracts
-/// that unit's constant and divides by its coefficient. The valid range is expressed on the reference scale.
+/// The scale maps readings to reference values. Conversion applies the inverse destination scale to the
+/// reference value. The valid range is expressed on the reference scale.
 ///
 /// Explicit initialization preserves the supplied conversion parameters and symbol, including nonfinite values.
 /// This allows measures to represent NaT without requiring units to implement a separate sentinel. A usable
@@ -23,30 +23,20 @@ public protocol Unit {
     /// The numeric type used for conversion coefficients, constants, and valid ranges.
     typealias Value = Double
 
-    /// Creates a new instance preserving the specified coefficient, constant, and symbol.
+    /// Creates a unit with the specified transformation and symbol.
     ///
-    /// Implementations must accept nonfinite parameters, including NaN, without rejecting or normalizing them.
-    /// The concrete type determines any physical dimension that is not expressed by these parameters.
+    /// Implementations must preserve the supplied scale and symbol, including nonfinite parameters for NaT.
     ///
     /// - Parameters:
-    ///   - coefficient: The coefficient.
-    ///   - constant: The constant.
-    ///   - symbol: The symbol.
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     init(
-        coefficient: Self.Value,
-        constant: Self.Value,
+        scale: Scale,
         symbol: String
     )
 
-    /// The multiplicative scale relative to the reference unit.
-    ///
-    /// Valid conversions require a finite, strictly positive value.
-    var coefficient: Self.Value { get }
-
-    /// The additive offset applied after scaling.
-    ///
-    /// Valid conversions require a finite value, which may be negative, zero, or positive.
-    var constant: Self.Value { get }
+    /// The transformation to the reference unit.
+    var scale: Scale { get }
 
     /// The display symbol for this unit.
     var symbol: String { get }
@@ -65,6 +55,27 @@ extension Unit {
     /// The keys used to encode and decode a unit.
     package typealias CodingKeys = UnitCodingKeys
 
+    /// The multiplicative factor of the scale, which must be finite and positive for valid conversions.
+    ///
+    /// - Note: This property evaluates `scale.coefficient` as `Double`.
+    @available(*, deprecated, message: "Use scale.coefficient.evaluated(as: Double.self) instead.")
+    public var coefficient: Self.Value {
+        return self.scale.coefficient.evaluated(as: Self.Value.self)
+    }
+
+    /// The additive offset of the scale, which must be finite for valid conversions.
+    ///
+    /// - Note: This property evaluates `scale.constant` as `Double`.
+    @available(*, deprecated, message: "Use scale.constant.evaluated(as: Double.self) instead.")
+    public var constant: Self.Value {
+        return self.scale.constant.evaluated(as: Self.Value.self)
+    }
+
+    /// A boolean value indicating whether this unit has a usable affine mapping.
+    package var hasValidScale: Bool {
+        return self.scale.monotonicity(as: Self.Value.self) == .strictlyIncreasing
+    }
+
     public var validRange: ClosedRange<Self.Value> {
         return .negativeInfinity ... .infinity
     }
@@ -78,8 +89,7 @@ extension Unit
 where Self: CanonicallyEquatable {
     public func isCanonicallyEqual(to other: Self) -> Bool {
         return self.isCompatible(with: other) == true
-            && self.coefficient == other.coefficient
-            && self.constant == other.constant
+            && self.scale.isCanonicallyEqual(to: other.scale, as: Self.Value.self)
     }
 }
 
@@ -89,7 +99,7 @@ where Self: Comparable {
         _ lhs: Self,
         _ rhs: Self
     ) -> Bool {
-        return lhs.coefficient + lhs.constant < rhs.coefficient + rhs.constant
+        return lhs.scale.applied(at: 1.0) < rhs.scale.applied(at: 1.0)
     }
 }
 
