@@ -23,7 +23,8 @@ internal struct ConvertedCompositeUnitMeasureEncodableTests {
                 .init(1, .meter),
                 .meter,
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":1}
                 """
             ),
@@ -31,7 +32,8 @@ internal struct ConvertedCompositeUnitMeasureEncodableTests {
                 .init(100, .centimeter),
                 .meter,
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":1}
                 """
             ),
@@ -39,7 +41,8 @@ internal struct ConvertedCompositeUnitMeasureEncodableTests {
                 .init(1_000, .millimeter),
                 .meter,
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":1}
                 """
             ),
@@ -88,28 +91,32 @@ extension ConvertedCompositeUnitMeasureEncodableTests {
             (
                 .nat,
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"aff":{"coef":"nan","cons":"nan"}},\
+                "symbol":"NaT"}}],\
                 "value":"nan"}
                 """
             ),
             (
                 .init(Double.nan, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"aff":{"coef":"nan","cons":"nan"}},\
+                "symbol":"NaT"}}],\
                 "value":"nan"}
                 """
             ),
             (
                 .init(Double.infinity, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"aff":{"coef":"nan","cons":"nan"}},\
+                "symbol":"NaT"}}],\
                 "value":"nan"}
                 """
             ),
             (
                 .init(Double.negativeInfinity, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"aff":{"coef":"nan","cons":"nan"}},\
+                "symbol":"NaT"}}],\
                 "value":"nan"}
                 """
             )

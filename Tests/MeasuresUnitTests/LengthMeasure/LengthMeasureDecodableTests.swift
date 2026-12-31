@@ -19,16 +19,17 @@ internal struct LengthMeasureDecodableTests {
     @Test(
         "Decode from JSON succeeds",
         arguments: [
-            (#"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":1}"#, .init(1, .meter)),
+            (#"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#, .init(1, .meter)),
             (
                 """
-                {"unit":{"scale":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0},\
+                {"unit":{"scale":{"aff":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0}},\
                 "symbol":"cm"},"value":100}
                 """, .init(100, .centimeter)
             ),
             (
                 """
-                {"unit":{"scale":{"coef":{"prod":{"muld":{"quot":{"divd":127,"divr":5000}},"mulr":36}},"cons":0},\
+                {"unit":{"scale":{"aff":{"coef":{"prod":{"muld":{"quot":{"divd":127,"divr":5000}},"mulr":36}},\
+                "cons":0}},\
                 "symbol":"yd"},"value":-2}
                 """, .init(-2, .yard)
             )
@@ -50,13 +51,14 @@ internal struct LengthMeasureDecodableTests {
         "Decode from JSON throws",
         arguments: [
             #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#,
-            #"{"unit":{"scale":{"coef":1},"symbol":"m"},"value":1}"#,
+            #"{"unit":{"scale":{"lin":{"coef":1}},"symbol":"m"},"value":1}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1}},"symbol":"m"},"value":1}"#,
             #"{"value":1}"#,
-            #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"}}"#,
-            #"{"unit":{"scale":{"cons":0},"symbol":"m"},"value":1}"#,
-            #"{"unit":{"scale":{"coef":1,"cons":0}},"value":1}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"}}"#,
+            #"{"unit":{"scale":{"aff":{"cons":0}},"symbol":"m"},"value":1}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}}},"value":1}"#,
             #"{"unit":"m","value":1}"#,
-            #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"1"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"1"}"#,
             #"[1,"m"]"#,
             #"true"#
         ] as Array<String>
@@ -78,10 +80,10 @@ extension LengthMeasureDecodableTests {
     @Test(
         "Default JSON decoding rejects nonfinite strings",
         arguments: [
-            #"{"unit":{"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"},"value":"nan"}"#,
-            #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"nan"}"#,
-            #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"inf"}"#,
-            #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"-inf"}"#
+            #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"nan"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"inf"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"-inf"}"#
         ] as Array<String>
     )
     internal func defaultJSONDecodingRejectsNonfiniteStrings(json: String) throws {
@@ -98,19 +100,19 @@ extension LengthMeasureDecodableTests {
         "Configured JSON decoding preserves NaT representation",
         arguments: [
             (
-                #"{"unit":{"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"},"value":"nan"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#,
                 .nat
             ),
             (
-                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"nan"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"nan"}"#,
                 .init(Double.nan, .meter)
             ),
             (
-                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"inf"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"inf"}"#,
                 .init(Double.infinity, .meter)
             ),
             (
-                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"-inf"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"-inf"}"#,
                 .init(Double.negativeInfinity, .meter)
             )
         ] as Array<(String, Measure<Length>)>

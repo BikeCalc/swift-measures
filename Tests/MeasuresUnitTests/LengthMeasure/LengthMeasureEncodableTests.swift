@@ -19,18 +19,19 @@ internal struct LengthMeasureEncodableTests {
     @Test(
         "Encode to JSON succeeds",
         arguments: [
-            (.init(1, .meter), #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":1}"#),
+            (.init(1, .meter), #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#),
             (
                 .init(100, .centimeter),
                 """
-                {"unit":{"scale":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0},\
+                {"unit":{"scale":{"aff":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0}},\
                 "symbol":"cm"},"value":100}
                 """
             ),
             (
                 .init(-2, .yard),
                 """
-                {"unit":{"scale":{"coef":{"prod":{"muld":{"quot":{"divd":127,"divr":5000}},"mulr":36}},"cons":0},\
+                {"unit":{"scale":{"aff":{"coef":{"prod":{"muld":{"quot":{"divd":127,"divr":5000}},"mulr":36}},\
+                "cons":0}},\
                 "symbol":"yd"},"value":-2}
                 """
             )
@@ -71,19 +72,19 @@ extension LengthMeasureEncodableTests {
         arguments: [
             (
                 .nat,
-                #"{"unit":{"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"},"value":"nan"}"#
+                #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.nan, .meter),
-                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"nan"}"#
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"nan"}"#
             ),
             (
                 .init(Double.infinity, .meter),
-                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"inf"}"#
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"inf"}"#
             ),
             (
                 .init(Double.negativeInfinity, .meter),
-                #"{"unit":{"scale":{"coef":1,"cons":0},"symbol":"m"},"value":"-inf"}"#
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"-inf"}"#
             )
         ] as Array<(Measure<Length>, String)>
     )

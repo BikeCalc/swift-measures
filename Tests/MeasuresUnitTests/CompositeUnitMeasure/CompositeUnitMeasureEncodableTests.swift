@@ -22,38 +22,39 @@ internal struct CompositeUnitMeasureEncodableTests {
             (
                 .init(1, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":1}
                 """
             ),
             (
                 .init(100, .centimeter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":{"quot":{"divd":1,\
-                "divr":{"pow":{"base":10,"exp":2}}}},"cons":0},"symbol":"cm"}}],"value":100}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":{"quot":{"divd":1,\
+                "divr":{"pow":{"base":10,"exp":2}}}},"cons":0}},"symbol":"cm"}}],"value":100}
                 """
             ),
             (
                 .init(1_000, .millimeter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":{"quot":{"divd":1,\
-                "divr":{"pow":{"base":10,"exp":3}}}},"cons":0},"symbol":"mm"}}],"value":1000}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":{"quot":{"divd":1,\
+                "divr":{"pow":{"base":10,"exp":3}}}},"cons":0}},"symbol":"mm"}}],"value":1000}
                 """
             ),
             (.init(1, .dimensionless), #"{"unit":[],"value":1}"#),
             (
                 .init(20, CompositeUnit(ThermodynamicTemperature.celsius)),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"coef":1,\
-                "cons":{"quot":{"divd":27315,"divr":100}}},"symbol":"°C"}}],"value":20}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"thermodynamic_temperature":1},"scale":{"aff":{"coef":1,\
+                "cons":{"quot":{"divd":27315,"divr":100}}}},"symbol":"°C"}}],"value":20}
                 """
             ),
             (
                 .init(10, CompositeUnit(Length.inch) / CompositeUnit(Time.minute)),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":{"quot":{"divd":127,\
-                "divr":5000}},"cons":0},"symbol":"in"}},{"exponent":-1,"unit":{"dimension":{"time":1},\
-                "scale":{"coef":60,"cons":0},"symbol":"min"}}],"value":10}
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":{"quot":{"divd":127,\
+                "divr":5000}},"cons":0}},"symbol":"in"}},{"exponent":-1,"unit":{"dimension":{"time":1},\
+                "scale":{"aff":{"coef":60,"cons":0}},"symbol":"min"}}],"value":10}
                 """
             )
         ] as Array<(Measure<CompositeUnit>, String)>
@@ -99,28 +100,32 @@ extension CompositeUnitMeasureEncodableTests {
             (
                 .nat,
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"coef":"nan","cons":"nan"},"symbol":"NaT"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{},"scale":{"aff":{"coef":"nan","cons":"nan"}},\
+                "symbol":"NaT"}}],\
                 "value":"nan"}
                 """
             ),
             (
                 .init(Double.nan, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":"nan"}
                 """
             ),
             (
                 .init(Double.infinity, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":"inf"}
                 """
             ),
             (
                 .init(Double.negativeInfinity, .meter),
                 """
-                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"coef":1,"cons":0},"symbol":"m"}}],\
+                {"unit":[{"exponent":1,"unit":{"dimension":{"length":1},"scale":{"aff":{"coef":1,"cons":0}},\
+                "symbol":"m"}}],\
                 "value":"-inf"}
                 """
             )
