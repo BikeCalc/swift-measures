@@ -70,26 +70,24 @@ Measures is written in Swift and avoids platform-specific APIs where possible.
 
 ## Demonstration
 
-- Define a unit with a transformation to its reference unit:
+- Define units using mathematical expressions and derive new units from their scales:
 
   ```swift
-  let inch: Length = .init(
-      scale: Scale(coefficient: Quotient(127, 5_000)),
-      symbol: "in"
+  let kilometer: Length = .init(
+      scale: Scale(coefficient: NumericsExtended.Power(10, 3)),
+      symbol: "km"
   )
-  let distance: Measure<Length> = .init(10.0, inch)
-  print(distance.converted(to: .meter))
-  // Prints "0.254 m"
-  ```
+  let hour: Time = .init(
+      scale: Scale(coefficient: Product(60, 60)),
+      symbol: "h"
+  )
+  let kilometersPerHour: Speed = .init(
+      scale: Scale(coefficient: Quotient(kilometer.scale.coefficient, hour.scale.coefficient)),
+      symbol: kilometer.symbol + "/" + hour.symbol
+  )
 
-  Custom units provide `scale` and `init(scale:symbol:)`. Use `Scale()` for the reference unit and
-  `Scale(coefficient:constant:)` to supply a multiplier, an offset, or both. Derived units can reuse the expressions
-  in `scale.coefficient` and `scale.constant`. The deprecated `Unit.coefficient` and `Unit.constant` properties
-  still expose the evaluated `Double` values. Unit archives preserve the scale expressions and the symbol. For
-  example, the inch above encodes as follows.
-
-  ```json
-  {"scale":{"coef":{"quot":{"divd":127,"divr":5000}},"cons":0},"symbol":"in"}
+  print(kilometersPerHour)
+  // Prints "km/h"
   ```
 
 - Keep a `Measure` in one unit while calculating with another:
