@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bikecalc/swift-numerics-extended.git",
       "state" : {
-        "branch" : "feature/mathematical-constants",
-        "revision" : "e8c831cb02f4e82183f3a27a97eac102c6ab8533"
+        "branch" : "feature/mathematical-transformations",
+        "revision" : "92256fed85670a0da1bdbeaeebcac7e367cd325e"
       }
     },
     {

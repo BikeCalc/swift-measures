@@ -20,7 +20,7 @@ let package: Package = .init(
     dependencies: [
         .package(
             url: "https://github.com/bikecalc/swift-numerics-extended.git",
-            branch: "feature/mathematical-constants"
+            branch: "feature/mathematical-transformations"
         ),
         .package(
             url: "https://github.com/swiftlang/swift-docc-plugin.git",
