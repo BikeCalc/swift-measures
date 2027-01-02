@@ -77,6 +77,16 @@ where UnitType: Unit {
         self.value = .init(value)
         self.unit = unit
     }
+
+    /// The evaluated scale for a finite reading with a valid conversion, or `nil` for NaT.
+    package var resolvedScale: ResolvedTransformation<Self.Value>? {
+        guard self.value.isFinite == true else {
+            return nil
+        }
+
+        let scale: ResolvedTransformation<Self.Value> = self.unit.scale.resolved(as: Self.Value.self)
+        return scale.monotonicity == .strictlyIncreasing ? scale : nil
+    }
 }
 
 // MARK: - Addable
@@ -101,13 +111,15 @@ where UnitType: Equatable {
         _ lhs: Self,
         _ rhs: Self.Addend
     ) -> Self.Sum {
-        guard lhs.isNaT == false, rhs.isNaT == false, lhs.unit.isCompatible(with: rhs.unit) == true else {
+        guard lhs.value.isFinite == true else {
             return .nat
         }
 
-        let lhsValue: Self.Value = lhs.value
-        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
-        let newValue: Self.Value = lhsValue + rhsValue
+        let rhsValue: Self.Value = rhs.converted(
+            to: lhs.unit,
+            compatible: lhs.unit.isCompatible(with: rhs.unit) && rhs.unit.isCompatible(with: lhs.unit)
+        ).value
+        let newValue: Self.Value = lhs.value + rhsValue
 
         guard newValue.isFinite == true else {
             return .nat
@@ -149,11 +161,11 @@ extension Measure: ApproximatelyEquatable {
         absoluteTolerance: Self.AbsoluteTolerance,
         relativeTolerance: Self.RelativeTolerance = 0
     ) -> Bool {
-        guard self.isNaT == false,
-            other.isNaT == false,
+        guard let lhsScale: ResolvedTransformation<Self.Value> = self.resolvedScale,
+            let rhsScale: ResolvedTransformation<Self.Value> = other.resolvedScale,
             self.unit.isCompatible(with: other.unit) == true,
             self.unit.isCompatible(with: absoluteTolerance.unit) == true,
-            absoluteTolerance.isNaT == false,
+            absoluteTolerance.value.isFinite == true,
             absoluteTolerance.value >= 0,
             relativeTolerance.isFinite == true,
             relativeTolerance >= 0,
@@ -162,10 +174,19 @@ extension Measure: ApproximatelyEquatable {
             return false
         }
 
-        let lhsValue: Self.Value = self.unit.scale.applied(at: self.value)
-        let rhsValue: Self.Value = other.unit.scale.applied(at: other.value)
-        let coefficient: Self.Value = absoluteTolerance.unit.scale.coefficient.evaluated(as: Self.Value.self)
-        let toleranceValue: Self.Value = absoluteTolerance.value * abs(coefficient)
+        // A tolerance represents a difference, so the offset must be valid but does not contribute to its magnitude.
+        let toleranceScale: Scale = absoluteTolerance.unit.scale
+        let coefficient: Self.Value = toleranceScale.coefficient.evaluated(as: Self.Value.self)
+        guard coefficient.isFinite == true,
+            coefficient > 0,
+            toleranceScale.constant.evaluated(as: Self.Value.self).isFinite == true
+        else {
+            return false
+        }
+
+        let lhsValue: Self.Value = lhsScale.applied(at: self.value)
+        let rhsValue: Self.Value = rhsScale.applied(at: other.value)
+        let toleranceValue: Self.Value = absoluteTolerance.value * coefficient
 
         guard toleranceValue.isFinite == true, lhsValue.isFinite == true, rhsValue.isFinite == true else {
             return false
@@ -208,12 +229,15 @@ extension Measure: CanonicallyEquatable {
     /// - Parameter other: The measure to compare with this measure.
     /// - Returns: `true` if the units are compatible and the converted values are exactly equal, and `false` otherwise.
     public func isCanonicallyEqual(to other: Self) -> Bool {
-        guard self.isNaT == false, other.isNaT == false, self.unit.isCompatible(with: other.unit) == true else {
+        guard let lhsScale: ResolvedTransformation<Self.Value> = self.resolvedScale,
+            let rhsScale: ResolvedTransformation<Self.Value> = other.resolvedScale,
+            self.unit.isCompatible(with: other.unit) == true
+        else {
             return false
         }
 
-        let lhsValue: Self.Value = self.unit.scale.applied(at: self.value)
-        let rhsValue: Self.Value = other.unit.scale.applied(at: other.value)
+        let lhsValue: Self.Value = lhsScale.applied(at: self.value)
+        let rhsValue: Self.Value = rhsScale.applied(at: other.value)
         return lhsValue.isFinite == true
             && rhsValue.isFinite == true
             && lhsValue == rhsValue
@@ -237,13 +261,15 @@ where UnitType: Equatable {
         _ lhs: Self,
         _ rhs: Self
     ) -> Bool {
-        guard lhs.isNaT == false, rhs.isNaT == false, lhs.unit.isCompatible(with: rhs.unit) == true else {
+        guard lhs.value.isFinite == true else {
             return false
         }
 
-        let lhsValue: Self.Value = lhs.value
-        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
-        return lhsValue < rhsValue
+        let rhsValue: Self.Value = rhs.converted(
+            to: lhs.unit,
+            compatible: lhs.unit.isCompatible(with: rhs.unit) && rhs.unit.isCompatible(with: lhs.unit)
+        ).value
+        return lhs.value < rhsValue
     }
 
     /// Returns a boolean value indicating whether the first measure is less than or equal to the second.
@@ -259,13 +285,15 @@ where UnitType: Equatable {
         _ lhs: Self,
         _ rhs: Self
     ) -> Bool {
-        guard lhs.isNaT == false, rhs.isNaT == false, lhs.unit.isCompatible(with: rhs.unit) == true else {
+        guard lhs.value.isFinite == true else {
             return false
         }
 
-        let lhsValue: Self.Value = lhs.value
-        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
-        return lhsValue <= rhsValue
+        let rhsValue: Self.Value = rhs.converted(
+            to: lhs.unit,
+            compatible: lhs.unit.isCompatible(with: rhs.unit) && rhs.unit.isCompatible(with: lhs.unit)
+        ).value
+        return lhs.value <= rhsValue
     }
 
     /// Returns a boolean value indicating whether the first measure is greater than the second.
@@ -281,13 +309,15 @@ where UnitType: Equatable {
         _ lhs: Self,
         _ rhs: Self
     ) -> Bool {
-        guard lhs.isNaT == false, rhs.isNaT == false, lhs.unit.isCompatible(with: rhs.unit) == true else {
+        guard lhs.value.isFinite == true else {
             return false
         }
 
-        let lhsValue: Self.Value = lhs.value
-        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
-        return lhsValue > rhsValue
+        let rhsValue: Self.Value = rhs.converted(
+            to: lhs.unit,
+            compatible: lhs.unit.isCompatible(with: rhs.unit) && rhs.unit.isCompatible(with: lhs.unit)
+        ).value
+        return lhs.value > rhsValue
     }
 
     /// Returns a boolean value indicating whether the first measure is greater than or equal to the second.
@@ -303,13 +333,15 @@ where UnitType: Equatable {
         _ lhs: Self,
         _ rhs: Self
     ) -> Bool {
-        guard lhs.isNaT == false, rhs.isNaT == false, lhs.unit.isCompatible(with: rhs.unit) == true else {
+        guard lhs.value.isFinite == true else {
             return false
         }
 
-        let lhsValue: Self.Value = lhs.value
-        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
-        return lhsValue >= rhsValue
+        let rhsValue: Self.Value = rhs.converted(
+            to: lhs.unit,
+            compatible: lhs.unit.isCompatible(with: rhs.unit) && rhs.unit.isCompatible(with: lhs.unit)
+        ).value
+        return lhs.value >= rhsValue
     }
 }
 
@@ -337,23 +369,39 @@ extension Measure: Convertible {
     /// - Parameter unit: The unit to convert to.
     /// - Returns: A measure expressed in the destination unit, or NaT when conversion cannot produce a finite result.
     public func converted(to unit: UnitType) -> Self {
-        guard self.isNaT == false,
-            unit.hasValidScale == true,
-            self.unit.isCompatible(with: unit) == true
-        else {
+        return self.converted(
+            to: unit,
+            compatible: self.unit.isCompatible(with: unit)
+        )
+    }
+
+    /// Converts the reading using each scale's evaluated parameters once.
+    ///
+    /// - Parameters:
+    ///   - unit: The destination unit.
+    ///   - compatible: Whether the units are compatible, checked after validating the scales.
+    /// - Returns: The converted measure, or NaT if validation or conversion fails.
+    package func converted<Destination>(
+        to unit: Destination,
+        compatible: @autoclosure () -> Bool
+    ) -> Measure<Destination>
+    where Destination: Unit {
+        guard let source: ResolvedTransformation<Self.Value> = self.resolvedScale else {
             return .nat
         }
 
-        let source: Scale = self.unit.scale
-        let destination: Scale = unit.scale
+        let destination: ResolvedTransformation<Self.Value> = unit.scale.resolved(as: Self.Value.self)
+        guard destination.monotonicity == .strictlyIncreasing, compatible() == true else {
+            return .nat
+        }
 
-        // Preserve the reading when the evaluated scales match to avoid conversion rounding.
-        if source.isCanonicallyEqual(to: destination, as: Self.Value.self) {
+        // Equal scales preserve the reading even when conversion through the reference unit would overflow.
+        if source == destination {
             return .init(self.value, unit)
         }
 
-        let referenceValue: Self.Value = source.applied(at: self.value)
-        let value: Self.Value = destination.inverseApplied(at: referenceValue)
+        let reference: Self.Value = source.applied(at: self.value)
+        let value: Self.Value = destination.inverseApplied(at: reference)
 
         guard value.isFinite == true else {
             return .nat
@@ -434,19 +482,14 @@ where UnitType: Equatable {
 
     public func isDivisible(by other: Self) -> Bool {
         guard self.unit.isCompatible(with: other.unit) == true,
-            self.isNaT == false,
-            other.isNaT == false
+            let lhsScale: ResolvedTransformation<Self.Value> = self.resolvedScale,
+            let rhsScale: ResolvedTransformation<Self.Value> = other.resolvedScale
         else {
             return false
         }
 
-        let lhsScale: Scale = self.unit.scale
-        let rhsScale: Scale = other.unit.scale
-
         // Equal linear scales cancel, avoiding conversion rounding.
-        if lhsScale.linearity(as: Self.Value.self) == .linear,
-            lhsScale.isCanonicallyEqual(to: rhsScale, as: Self.Value.self) == true
-        {
+        if lhsScale.linearity == .linear, lhsScale == rhsScale {
             return self.value.isDivisible(by: other.value)
         }
 
@@ -570,19 +613,14 @@ where UnitType: Equatable {
 
     public func isMultiple(of other: Self) -> Bool {
         guard self.unit.isCompatible(with: other.unit) == true,
-            self.isNaT == false,
-            other.isNaT == false
+            let lhsScale: ResolvedTransformation<Self.Value> = self.resolvedScale,
+            let rhsScale: ResolvedTransformation<Self.Value> = other.resolvedScale
         else {
             return false
         }
 
-        let lhsScale: Scale = self.unit.scale
-        let rhsScale: Scale = other.unit.scale
-
         // Equal linear scales cancel, avoiding conversion rounding.
-        if lhsScale.linearity(as: Self.Value.self) == .linear,
-            lhsScale.isCanonicallyEqual(to: rhsScale, as: Self.Value.self) == true
-        {
+        if lhsScale.linearity == .linear, lhsScale == rhsScale {
             return self.value.isMultiple(of: other.value)
         }
 
@@ -674,13 +712,15 @@ where UnitType: Equatable {
         _ lhs: Self,
         _ rhs: Self.Subtrahend
     ) -> Self.Difference {
-        guard lhs.isNaT == false, rhs.isNaT == false, lhs.unit.isCompatible(with: rhs.unit) == true else {
+        guard lhs.value.isFinite == true else {
             return .nat
         }
 
-        let lhsValue: Self.Value = lhs.value
-        let rhsValue: Self.Value = rhs.converted(to: lhs.unit).value
-        let newValue: Self.Value = lhsValue - rhsValue
+        let rhsValue: Self.Value = rhs.converted(
+            to: lhs.unit,
+            compatible: lhs.unit.isCompatible(with: rhs.unit) && rhs.unit.isCompatible(with: lhs.unit)
+        ).value
+        let newValue: Self.Value = lhs.value - rhsValue
 
         guard newValue.isFinite == true else {
             return .nat
@@ -695,13 +735,10 @@ where UnitType: Equatable {
 extension Measure: Validatable {
     /// A boolean value indicating whether this measure has a valid conversion and lies within its unit's valid range.
     public var isValid: Bool {
-        /// A boolean value indicating whether this measure is within its dimension's valid range.
-        var isWithinValidRange: Bool {
-            let baseValue: Self.Value = self.unit.scale.applied(at: self.value)
-            return self.unit.validRange.contains(baseValue)
+        guard let scale: ResolvedTransformation<Self.Value> = self.resolvedScale else {
+            return false
         }
 
-        return self.isNaT == false
-            && isWithinValidRange == true
+        return self.unit.validRange.contains(scale.applied(at: self.value))
     }
 }

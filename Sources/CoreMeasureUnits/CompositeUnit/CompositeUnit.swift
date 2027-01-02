@@ -174,15 +174,6 @@ public struct CompositeUnit {
     /// The complete source of truth; scale, offset, symbol, and dimension are derived from these factors.
     internal let factors: Array<Self.Factor>
 
-    /// A Boolean value indicating whether every active factor has a linear scale.
-    ///
-    /// Checking the factors individually allows them to cancel even when their product overflows.
-    private var hasLinearFactors: Bool {
-        return self.factors.allSatisfy { factor in
-            factor.exponent == 0 || factor.unit.scale.linearity(as: Self.Value.self) == .linear
-        }
-    }
-
     /// Creates a composite unit from one defined unit, retaining its offset.
     ///
     /// Captures conversion parameters, symbol, and dimension without validation or conversion to a coherent SI unit.
@@ -202,12 +193,19 @@ public struct CompositeUnit {
     /// explicit operations; construction preserves duplicates and zero exponents. Derived coefficients and dimension
     /// exponents are evaluated only when needed.
     ///
-    /// - Parameter factors: The factors to compose. An empty collection represents the dimensionless identity.
-    private init(factors: Array<Self.Factor>) {
+    /// - Parameters:
+    ///   - factors: The factors to compose. An empty collection represents the dimensionless identity.
+    ///   - requiringLinearScales: Whether every active factor must have a linear scale.
+    private init(
+        factors: Array<Self.Factor>,
+        requiringLinearScales: Bool = false
+    ) {
         let validator: CompositeUnitFactorValidator = .init(factors: factors)
         precondition(
-            validator.validate() == true,
-            "Factors require finite positive coefficients, finite constants, and valid constant combinations."
+            validator.validate(requiringLinearScales: requiringLinearScales) == true,
+            requiringLinearScales
+                ? "Composition requires valid linear scales for all active factors."
+                : "Factors require finite positive coefficients, finite constants, and valid constant combinations."
         )
         self.factors = factors
     }
@@ -245,12 +243,8 @@ public struct CompositeUnit {
         _ lhs: Self,
         _ rhs: Self
     ) -> Self {
-        precondition(
-            lhs.hasLinearFactors == true && rhs.hasLinearFactors == true,
-            "Multiplication of units requires linear scales."
-        )
         let factors: Array<Self.Factor> = lhs.factors + rhs.factors
-        return .init(factors: factors)
+        return .init(factors: factors, requiringLinearScales: true)
     }
 
     /// Divides units by negating the divisor’s factor exponents.
@@ -263,13 +257,9 @@ public struct CompositeUnit {
         _ lhs: Self,
         _ rhs: Self
     ) -> Self {
-        precondition(
-            lhs.hasLinearFactors == true && rhs.hasLinearFactors == true,
-            "Division of units requires linear scales."
-        )
         let invertedFactors: Array<Self.Factor> = rhs.factors.map { $0.inverted }
         let factors: Array<Self.Factor> = lhs.factors + invertedFactors
-        return .init(factors: factors)
+        return .init(factors: factors, requiringLinearScales: true)
     }
 
     /// Raises a unit by multiplying its factor exponents.
@@ -288,14 +278,10 @@ public struct CompositeUnit {
         case 1:
             return lhs
         default:
-            precondition(
-                lhs.hasLinearFactors == true,
-                "Exponentiation requires a linear scale unless the exponent is zero or one."
-            )
             let factors: Array<Self.Factor> = lhs.factors.map { factor in
                 return .init(factor.unit, factor.exponent * rhs)
             }
-            return .init(factors: factors)
+            return .init(factors: factors, requiringLinearScales: true)
         }
     }
 }
@@ -325,11 +311,27 @@ extension CompositeUnit: Canonicalizable {
     /// - Returns: The simplified and normalized unit, without conversion to coherent SI units.
     /// - Precondition: `isCanonicalizable` is `true`.
     public func canonicalized() -> Self {
-        precondition(
-            self.isCanonicalizable == true,
-            "The composite unit must be canonicalizable."
-        )
-        return self.simplified().normalized()
+        guard let unit: Self = self._canonicalized() else {
+            preconditionFailure("The composite unit must be canonicalizable.")
+        }
+
+        return unit
+    }
+
+    /// Combines matching factors and orders the result without repeating the overflow check.
+    ///
+    /// - Returns: The canonicalized unit, or `nil` if an intermediate exponent sum overflows.
+    private func _canonicalized() -> Self? {
+        guard let factors: Array<Self.Factor> = self._simplified() else {
+            return nil
+        }
+
+        // Removing zero exponents or combining duplicates always reduces the factor count.
+        if factors.count == self.factors.count {
+            return self.normalized()
+        }
+
+        return .init(factors: factors.sorted())
     }
 }
 
@@ -343,15 +345,12 @@ extension CompositeUnit: CanonicallyEquatable {
     /// - Parameter other: The composite unit to compare with this unit.
     /// - Returns: `true` if both units can be canonicalized and have matching dimensions, coefficients and constants.
     public func isCanonicallyEqual(to other: Self) -> Bool {
-        guard self.isCanonicalizable == true,
-            other.isCanonicalizable == true,
+        guard let lhs: Self = self._canonicalized(),
+            let rhs: Self = other._canonicalized(),
             self.isCompatible(with: other) == true
         else {
             return false
         }
-
-        let lhs: Self = self.canonicalized()
-        let rhs: Self = other.canonicalized()
 
         return lhs.scale.isCanonicallyEqual(to: rhs.scale, as: Self.Value.self)
     }
@@ -626,6 +625,10 @@ extension CompositeUnit: Simplifiable {
     ///
     /// - Returns: The simplified factors, or `nil` if an intermediate exponent sum overflows.
     private func _simplified() -> Array<Self.Factor>? {
+        if self.factors.count == 1, self.factors[0].exponent != 0 {
+            return self.factors
+        }
+
         var exponents: Dictionary<Self.Definition, Int> = [:]
 
         for factor in self.factors
@@ -637,6 +640,10 @@ extension CompositeUnit: Simplifiable {
             }
 
             exponents[factor.unit] = sum.partialValue
+        }
+
+        if exponents.count == self.factors.count {
+            return self.factors
         }
 
         var simplifiedFactors: Array<Self.Factor> = []
