@@ -1,19 +1,15 @@
 import Measures
 
 struct DataTransferRate: Unit {
-    let coefficient: Self.Value
-
-    let constant: Self.Value
+    let scale: Scale
 
     let symbol: String
 
     init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
 }

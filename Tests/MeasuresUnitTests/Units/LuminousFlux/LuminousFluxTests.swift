@@ -19,9 +19,15 @@ internal struct LuminousFluxTests {
     @Test(
         "Dividing by Area returns Illuminance",
         arguments: [
-            (.millilumen, .squareKilometer, .init(coefficient: 1e-9, symbol: "mlm/km²")),
-            (.lumen, .squareMeter, .init(coefficient: 1, symbol: "lm/m²")),
-            (.kilolumen, .squareMillimeter, .init(coefficient: 1e+9, symbol: "klm/mm²"))
+            (
+                .millilumen, .squareKilometer,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000_000)), symbol: "mlm/km²")
+            ),
+            (.lumen, .squareMeter, .init(scale: Scale(), symbol: "lm/m²")),
+            (
+                .kilolumen, .squareMillimeter,
+                .init(scale: Scale(coefficient: 1_000_000_000), symbol: "klm/mm²")
+            )
         ] as Array<(LuminousFlux, Area, Illuminance)>
     )
     internal func dividingByAreaReturnsIlluminance(
@@ -30,8 +36,12 @@ internal struct LuminousFluxTests {
         expected: Illuminance
     ) {
         let result: Illuminance = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

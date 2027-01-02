@@ -38,27 +38,27 @@ package enum BinaryUnitPrefix: String {
     /// A prefix that leaves a unit unchanged.
     case none = ""
 
-    /// The multiplier represented by this prefix.
-    package var coefficient: Double {
+    /// The transformation from the prefixed unit to its unprefixed unit.
+    package var scale: Scale {
         switch self {
         case .yobi:
-            return 1_024 ** 8
+            return Scale(coefficient: Power(1_024, 8))
         case .zebi:
-            return 1_024 ** 7
+            return Scale(coefficient: Power(1_024, 7))
         case .exbi:
-            return 1_024 ** 6
+            return Scale(coefficient: Power(1_024, 6))
         case .pebi:
-            return 1_024 ** 5
+            return Scale(coefficient: Power(1_024, 5))
         case .tebi:
-            return 1_024 ** 4
+            return Scale(coefficient: Power(1_024, 4))
         case .gibi:
-            return 1_024 ** 3
+            return Scale(coefficient: Power(1_024, 3))
         case .mebi:
-            return 1_024 ** 2
+            return Scale(coefficient: Power(1_024, 2))
         case .kibi:
-            return 1_024
+            return Scale(coefficient: Power(1_024, 1))
         case .none:
-            return 1
+            return Scale()
         }
     }
 
@@ -87,20 +87,9 @@ package enum BinaryUnitPrefix: String {
     }
 }
 
-// MARK: - RawRepresentable
+// MARK: - CaseIterable
 
 extension BinaryUnitPrefix: CaseIterable {}
-
-// MARK: - Comparable
-
-extension BinaryUnitPrefix: Comparable {
-    package static func < (
-        _ lhs: Self,
-        _ rhs: Self
-    ) -> Bool {
-        return lhs.coefficient < rhs.coefficient
-    }
-}
 
 // MARK: - Equatable
 

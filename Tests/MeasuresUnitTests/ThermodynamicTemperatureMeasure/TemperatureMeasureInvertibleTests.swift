@@ -36,8 +36,8 @@ internal struct TemperatureMeasureInvertibleTests {
 
         if let result {
             #expect(result.unit.dimension == .init(thermodynamicTemperature: -1))
-            #expect(result.unit.coefficient == 1.0)
-            #expect(result.unit.constant == 0.0)
+            #expect(result.unit.scale.coefficient.evaluated(as: Double.self) == 1.0)
+            #expect(result.unit.scale.constant.evaluated(as: Double.self) == 0.0)
         }
     }
 

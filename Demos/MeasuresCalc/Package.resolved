@@ -2,6 +2,15 @@
   "originHash" : "73dc9ce6f4d747ebf7086ca5ef084089e5b6a671bd93cd032e95e475b64e8174",
   "pins" : [
     {
+      "identity" : "decimalannex",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/xwu/DecimalAnnex.git",
+      "state" : {
+        "revision" : "bb4fad66974c0dce97eca27b7aa8ad4c4a842937",
+        "version" : "0.5.2"
+      }
+    },
+    {
       "identity" : "swift-argument-parser",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-argument-parser.git",
@@ -24,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bikecalc/swift-numerics-extended.git",
       "state" : {
-        "revision" : "d98c73b864997d9b103246c3f0cdf18b41fa42a3",
-        "version" : "3.6.0"
+        "branch" : "feature/mathematical-transformations",
+        "revision" : "92256fed85670a0da1bdbeaeebcac7e367cd325e"
       }
     },
     {

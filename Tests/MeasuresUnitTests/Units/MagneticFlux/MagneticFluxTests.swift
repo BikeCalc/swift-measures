@@ -19,9 +19,15 @@ internal struct MagneticFluxTests {
     @Test(
         "Dividing by Area returns MagneticFluxDensity",
         arguments: [
-            (.milliweber, .squareKilometer, .init(coefficient: 1e-9, symbol: "mWb/km²")),
-            (.weber, .squareMeter, .init(coefficient: 1, symbol: "Wb/m²")),
-            (.kiloweber, .squareMillimeter, .init(coefficient: 1e+9, symbol: "kWb/mm²"))
+            (
+                .milliweber, .squareKilometer,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000_000)), symbol: "mWb/km²")
+            ),
+            (.weber, .squareMeter, .init(scale: Scale(), symbol: "Wb/m²")),
+            (
+                .kiloweber, .squareMillimeter,
+                .init(scale: Scale(coefficient: 1_000_000_000), symbol: "kWb/mm²")
+            )
         ] as Array<(MagneticFlux, Area, MagneticFluxDensity)>
     )
     internal func dividingByAreaReturnsMagneticFluxDensity(
@@ -30,17 +36,24 @@ internal struct MagneticFluxTests {
         expected: MagneticFluxDensity
     ) {
         let result: MagneticFluxDensity = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by ElectricCurrent returns ElectricalInductance",
         arguments: [
-            (.milliweber, .kiloampere, .init(coefficient: 1e-6, symbol: "mWb/kA")),
-            (.weber, .ampere, .init(coefficient: 1, symbol: "Wb/A")),
-            (.kiloweber, .milliampere, .init(coefficient: 1e+6, symbol: "kWb/mA"))
+            (
+                .milliweber, .kiloampere,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mWb/kA")
+            ),
+            (.weber, .ampere, .init(scale: Scale(), symbol: "Wb/A")),
+            (.kiloweber, .milliampere, .init(scale: Scale(coefficient: 1_000_000), symbol: "kWb/mA"))
         ] as Array<(MagneticFlux, ElectricCurrent, ElectricalInductance)>
     )
     internal func dividingByElectricCurrentReturnsElectricalInductance(
@@ -49,8 +62,12 @@ internal struct MagneticFluxTests {
         expected: ElectricalInductance
     ) {
         let result: ElectricalInductance = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

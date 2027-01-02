@@ -19,10 +19,20 @@ internal struct LengthMeasureDecodableTests {
     @Test(
         "Decode from JSON succeeds",
         arguments: [
-            (#"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#, .init(1, .meter)),
-            (#"{"unit":{"coefficient":1,"symbol":"m"},"value":1}"#, .init(1, .meter)),
-            (#"{"unit":{"coefficient":0.01,"constant":0,"symbol":"cm"},"value":100}"#, .init(100, .centimeter)),
-            (#"{"unit":{"coefficient":0.9144,"constant":0,"symbol":"yd"},"value":-2}"#, .init(-2, .yard))
+            (#"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#, .init(1, .meter)),
+            (
+                """
+                {"unit":{"scale":{"aff":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0}},\
+                "symbol":"cm"},"value":100}
+                """, .init(100, .centimeter)
+            ),
+            (
+                """
+                {"unit":{"scale":{"aff":{"coef":{"prod":{"muld":{"quot":{"divd":127,"divr":5000}},"mulr":36}},\
+                "cons":0}},\
+                "symbol":"yd"},"value":-2}
+                """, .init(-2, .yard)
+            )
         ] as Array<(String, Measure<Length>)>
     )
     internal func decodeFromJSONSucceeds(
@@ -40,12 +50,15 @@ internal struct LengthMeasureDecodableTests {
     @Test(
         "Decode from JSON throws",
         arguments: [
+            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#,
+            #"{"unit":{"scale":{"lin":{"coef":1}},"symbol":"m"},"value":1}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1}},"symbol":"m"},"value":1}"#,
             #"{"value":1}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"}}"#,
-            #"{"unit":{"constant":0,"symbol":"m"},"value":1}"#,
-            #"{"unit":{"coefficient":1,"constant":0},"value":1}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"}}"#,
+            #"{"unit":{"scale":{"aff":{"cons":0}},"symbol":"m"},"value":1}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}}},"value":1}"#,
             #"{"unit":"m","value":1}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"1"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"1"}"#,
             #"[1,"m"]"#,
             #"true"#
         ] as Array<String>
@@ -67,10 +80,10 @@ extension LengthMeasureDecodableTests {
     @Test(
         "Default JSON decoding rejects nonfinite strings",
         arguments: [
-            #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#
+            #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"nan"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"inf"}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"-inf"}"#
         ] as Array<String>
     )
     internal func defaultJSONDecodingRejectsNonfiniteStrings(json: String) throws {
@@ -87,19 +100,19 @@ extension LengthMeasureDecodableTests {
         "Configured JSON decoding preserves NaT representation",
         arguments: [
             (
-                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#,
                 .nat
             ),
             (
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"nan"}"#,
                 .init(Double.nan, .meter)
             ),
             (
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"inf"}"#,
                 .init(Double.infinity, .meter)
             ),
             (
-                #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#,
+                #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"-inf"}"#,
                 .init(Double.negativeInfinity, .meter)
             )
         ] as Array<(String, Measure<Length>)>
@@ -127,9 +140,9 @@ extension LengthMeasureDecodableTests {
             #expect(result.value == expected.value)
         }
 
-        if expected.unit.coefficient.isNaN == true {
-            #expect(result.unit.coefficient.isNaN == true)
-            #expect(result.unit.constant.isNaN == true)
+        if expected.unit.scale.coefficient.evaluated(as: Double.self).isNaN == true {
+            #expect(result.unit.scale.coefficient.evaluated(as: Double.self).isNaN == true)
+            #expect(result.unit.scale.constant.evaluated(as: Double.self).isNaN == true)
             #expect(result.unit.symbol == expected.unit.symbol)
         } else {
             #expect(result.unit == expected.unit)

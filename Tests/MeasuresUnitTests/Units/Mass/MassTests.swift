@@ -19,9 +19,15 @@ internal struct MassTests {
     @Test(
         "Multiplying by Acceleration returns Force",
         arguments: [
-            (.gram, .init(coefficient: 1e-3, symbol: "mm/s²"), .init(coefficient: 1e-6, symbol: "g·mm/s²")),
-            (.kilogram, .meterPerSquareSecond, .init(coefficient: 1, symbol: "kg·m/s²")),
-            (.megagram, .init(coefficient: 1e+3, symbol: "km/s²"), .init(coefficient: 1e+6, symbol: "Mg·km/s²"))
+            (
+                .gram, .init(scale: Scale(coefficient: Quotient(1, 1_000)), symbol: "mm/s²"),
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "g·mm/s²")
+            ),
+            (.kilogram, .meterPerSquareSecond, .init(scale: Scale(), symbol: "kg·m/s²")),
+            (
+                .megagram, .init(scale: Scale(coefficient: 1_000), symbol: "km/s²"),
+                .init(scale: Scale(coefficient: 1_000_000), symbol: "Mg·km/s²")
+            )
         ] as Array<(Mass, Acceleration, Force)>
     )
     internal func multiplyingByAccelerationReturnsForce(
@@ -30,17 +36,27 @@ internal struct MassTests {
         expected: Force
     ) {
         let result: Force = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by Area returns SurfaceDensity",
         arguments: [
-            (.gram, .squareKilometer, .init(coefficient: 1e-9, symbol: "g/km²")),
-            (.kilogram, .squareMeter, .init(coefficient: 1, symbol: "kg/m²")),
-            (.megagram, .squareMillimeter, .init(coefficient: 1e+9, symbol: "Mg/mm²"))
+            (
+                .gram, .squareKilometer,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000_000)), symbol: "g/km²")
+            ),
+            (.kilogram, .squareMeter, .init(scale: Scale(), symbol: "kg/m²")),
+            (
+                .megagram, .squareMillimeter,
+                .init(scale: Scale(coefficient: 1_000_000_000), symbol: "Mg/mm²")
+            )
         ] as Array<(Mass, Area, SurfaceDensity)>
     )
     internal func dividingByAreaReturnsSurfaceDensity(
@@ -49,17 +65,24 @@ internal struct MassTests {
         expected: SurfaceDensity
     ) {
         let result: SurfaceDensity = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by SubstanceAmount returns MolarMass",
         arguments: [
-            (.gram, .kilomole, .init(coefficient: 1e-6, symbol: "g/kmol")),
-            (.kilogram, .mole, .init(coefficient: 1, symbol: "kg/mol")),
-            (.megagram, .millimole, .init(coefficient: 1e+6, symbol: "Mg/mmol"))
+            (
+                .gram, .kilomole,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "g/kmol")
+            ),
+            (.kilogram, .mole, .init(scale: Scale(), symbol: "kg/mol")),
+            (.megagram, .millimole, .init(scale: Scale(coefficient: 1_000_000), symbol: "Mg/mmol"))
         ] as Array<(Mass, SubstanceAmount, MolarMass)>
     )
     internal func dividingBySubstanceAmountReturnsMolarMass(
@@ -68,17 +91,27 @@ internal struct MassTests {
         expected: MolarMass
     ) {
         let result: MolarMass = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by Volume returns Concentration",
         arguments: [
-            (.gram, .cubicKilometer, .init(coefficient: 1e-12, symbol: "g/km³")),
-            (.kilogram, .cubicMeter, .init(coefficient: 1, symbol: "kg/m³")),
-            (.megagram, .cubicMillimeter, .init(coefficient: 1e+12, symbol: "Mg/mm³"))
+            (
+                .gram, .cubicKilometer,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000_000_000)), symbol: "g/km³")
+            ),
+            (.kilogram, .cubicMeter, .init(scale: Scale(), symbol: "kg/m³")),
+            (
+                .megagram, .cubicMillimeter,
+                .init(scale: Scale(coefficient: 1_000_000_000_000), symbol: "Mg/mm³")
+            )
         ] as Array<(Mass, Volume, Concentration)>
     )
     internal func dividingByVolumeReturnsConcentration(
@@ -87,8 +120,12 @@ internal struct MassTests {
         expected: Concentration
     ) {
         let result: Concentration = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

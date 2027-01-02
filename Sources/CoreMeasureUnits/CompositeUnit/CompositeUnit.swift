@@ -17,6 +17,7 @@ import NumericsExtended
 /// Multiplication, division, and exponentiation preserve factor structure. Call `canonicalized()` to combine matching
 /// definitions and order the resulting factors, or use `@Canonicalized` to do so automatically on assignment.
 ///
+/// Choose unique symbols within each dimension so normalization can order factors without evaluating their scales.
 /// Symbols are display labels and are never parsed. Separate kilometer and hour factors can cancel against matching
 /// factors; a defined speed unit labeled `km/h` remains one factor. Different definitions sharing a symbol remain
 /// distinct during simplification. Equality and hashing compare the stored factors, including their order and symbols.
@@ -45,11 +46,8 @@ public struct CompositeUnit {
         /// The keys used to encode and decode a captured unit.
         private typealias CodingKeys = UnitCodingKeys
 
-        /// The multiplicative scale relative to the coherent SI reference.
-        internal let coefficient: CompositeUnit.Value
-
-        /// The additive offset applied after scaling.
-        internal let constant: CompositeUnit.Value
+        /// The affine transformation to the reference unit.
+        internal let scale: Scale
 
         /// The original display label, preserved without parsing.
         internal let symbol: String
@@ -59,13 +57,11 @@ public struct CompositeUnit {
 
         /// Captures an explicit unit definition without interpreting its symbol.
         fileprivate init(
-            coefficient: CompositeUnit.Value,
-            constant: CompositeUnit.Value,
+            scale: Scale,
             symbol: String,
             dimension: Dimension
         ) {
-            self.coefficient = coefficient
-            self.constant = constant
+            self.scale = scale
             self.symbol = symbol
             self.dimension = dimension
         }
@@ -75,76 +71,15 @@ public struct CompositeUnit {
         /// - Parameter unit: A defined unit, including a developer-defined unit of an existing dimension.
         fileprivate init<UnitType>(_ unit: UnitType)
         where UnitType: ComposableUnit & DefinedUnit {
-            self.coefficient = unit.coefficient
-            self.constant = unit.constant
+            self.scale = unit.scale
             self.symbol = unit.symbol
             self.dimension = unit.dimension
-        }
-
-        /// Decodes a captured unit, restoring omitted constants and dimension exponents as zero.
-        ///
-        /// - Parameter decoder: The decoder supplying the captured unit.
-        /// - Throws: A decoding error if required fields are missing or present fields have invalid types.
-        internal init(from decoder: any Decoder) throws {
-            let container: KeyedDecodingContainer<Self.CodingKeys> = try decoder.container(
-                keyedBy: Self.CodingKeys.self
-            )
-            self.coefficient = try container.decode(
-                CompositeUnit.Value.self,
-                forKey: .coefficient
-            )
-            self.constant = try container.decode(
-                CompositeUnit.Value.self,
-                forKey: .constant,
-                defaultValue: 0
-            )
-            self.symbol = try container.decode(
-                String.self,
-                forKey: .symbol
-            )
-            self.dimension = try container.decode(
-                Dimension.self,
-                forKey: .dimension
-            )
-        }
-
-        /// A boolean value indicating whether the conversion values are finite and the coefficient is positive.
-        internal var hasValidConversion: Bool {
-            return self.coefficient.isFinite == true
-                && self.coefficient > 0
-                && self.constant.isFinite == true
-        }
-
-        /// Encodes a captured unit, omitting zero constants and dimension exponents.
-        ///
-        /// - Parameter encoder: The encoder receiving the captured unit.
-        /// - Throws: An encoding error if a value cannot be encoded.
-        internal func encode(to encoder: any Encoder) throws {
-            var container: KeyedEncodingContainer<Self.CodingKeys> = encoder.container(keyedBy: Self.CodingKeys.self)
-            try container.encode(
-                self.coefficient,
-                forKey: .coefficient
-            )
-
-            if self.constant != 0 {
-                try container.encode(
-                    self.constant,
-                    forKey: .constant
-                )
-            }
-
-            try container.encode(
-                self.symbol,
-                forKey: .symbol
-            )
-            try container.encode(
-                self.dimension,
-                forKey: .dimension
-            )
         }
     }
 
     /// A unit representation and its signed integer exponent.
+    ///
+    /// Ordering assumes that each symbol identifies a single unit definition within its dimension.
     internal struct Factor: Codable, Comparable, Hashable, Sendable {
         /// The complete captured unit used to identify matching factors.
         internal let unit: CompositeUnit.Definition
@@ -177,9 +112,31 @@ public struct CompositeUnit {
             self.init(CompositeUnit.Definition(unit), exponent)
         }
 
-        /// The unit's coefficient raised to this factor's exponent.
-        internal var raisedCoefficient: CompositeUnit.Value {
-            return self.unit.coefficient ** self.exponent
+        /// The coefficient raised to the factor's signed exponent without choosing a floating-point type.
+        internal var raisedCoefficient: AnyMathematicalExpression {
+            let coefficient: AnyMathematicalExpression = self.unit.scale.coefficient
+
+            // The floating-point power operator performs one operation per exponent step. Bound that work
+            // for extreme exponents by squaring a smaller power, without negating Int.min.
+            func raised(to exponent: Int) -> AnyMathematicalExpression {
+                if exponent == 1 {
+                    return coefficient
+                }
+
+                if exponent.magnitude <= 1_024 {
+                    return .init(NumericsExtended.Power(coefficient, exponent))
+                }
+
+                let half: AnyMathematicalExpression = raised(to: exponent / 2)
+                let square = NumericsExtended.Power(half, 2)
+                if exponent.isMultiple(of: 2) {
+                    return .init(square)
+                }
+
+                return .init(Product(square, raised(to: exponent % 2)))
+            }
+
+            return raised(to: self.exponent)
         }
 
         /// The same unit representation with its exponent negated.
@@ -187,11 +144,7 @@ public struct CompositeUnit {
             return .init(self.unit, -self.exponent)
         }
 
-        /// Returns a boolean value indicating whether the value of the first argument is less than that of the second
-        /// argument.
-        ///
-        /// Factors are ordered by SI dimension, coefficient, constant, symbol, and exponent, with dimensionless units
-        /// last. This is the normalization order rather than a comparison of physical magnitudes.
+        /// Orders factors by SI dimension, symbol, and exponent, with dimensionless units last.
         ///
         /// - Parameters:
         ///   - lhs: A value to compare.
@@ -210,10 +163,6 @@ public struct CompositeUnit {
                 return leftRank < rightRank
             } else if left != right {
                 return left.lexicographicallyPrecedes(right)
-            } else if lhs.unit.coefficient != rhs.unit.coefficient {
-                return lhs.unit.coefficient < rhs.unit.coefficient
-            } else if lhs.unit.constant != rhs.unit.constant {
-                return lhs.unit.constant < rhs.unit.constant
             } else if lhs.unit.symbol != rhs.unit.symbol {
                 return lhs.unit.symbol < rhs.unit.symbol
             } else {
@@ -244,12 +193,19 @@ public struct CompositeUnit {
     /// explicit operations; construction preserves duplicates and zero exponents. Derived coefficients and dimension
     /// exponents are evaluated only when needed.
     ///
-    /// - Parameter factors: The factors to compose. An empty collection represents the dimensionless identity.
-    private init(factors: Array<Self.Factor>) {
+    /// - Parameters:
+    ///   - factors: The factors to compose. An empty collection represents the dimensionless identity.
+    ///   - requiringLinearScales: Whether every active factor must have a linear scale.
+    private init(
+        factors: Array<Self.Factor>,
+        requiringLinearScales: Bool = false
+    ) {
         let validator: CompositeUnitFactorValidator = .init(factors: factors)
         precondition(
-            validator.validate() == true,
-            "Factors require finite positive coefficients, finite constants, and valid constant combinations."
+            validator.validate(requiringLinearScales: requiringLinearScales) == true,
+            requiringLinearScales
+                ? "Composition requires valid linear scales for all active factors."
+                : "Factors require finite positive coefficients, finite constants, and valid constant combinations."
         )
         self.factors = factors
     }
@@ -287,12 +243,8 @@ public struct CompositeUnit {
         _ lhs: Self,
         _ rhs: Self
     ) -> Self {
-        precondition(
-            lhs.constant == 0 && rhs.constant == 0,
-            "Multiplication of units requires zero constants."
-        )
         let factors: Array<Self.Factor> = lhs.factors + rhs.factors
-        return .init(factors: factors)
+        return .init(factors: factors, requiringLinearScales: true)
     }
 
     /// Divides units by negating the divisor’s factor exponents.
@@ -305,13 +257,9 @@ public struct CompositeUnit {
         _ lhs: Self,
         _ rhs: Self
     ) -> Self {
-        precondition(
-            lhs.constant == 0 && rhs.constant == 0,
-            "Division of units requires zero constants."
-        )
         let invertedFactors: Array<Self.Factor> = rhs.factors.map { $0.inverted }
         let factors: Array<Self.Factor> = lhs.factors + invertedFactors
-        return .init(factors: factors)
+        return .init(factors: factors, requiringLinearScales: true)
     }
 
     /// Raises a unit by multiplying its factor exponents.
@@ -330,14 +278,10 @@ public struct CompositeUnit {
         case 1:
             return lhs
         default:
-            precondition(
-                lhs.constant == 0,
-                "Exponentiation requires a zero constant unless the exponent is zero or one."
-            )
             let factors: Array<Self.Factor> = lhs.factors.map { factor in
                 return .init(factor.unit, factor.exponent * rhs)
             }
-            return .init(factors: factors)
+            return .init(factors: factors, requiringLinearScales: true)
         }
     }
 }
@@ -358,7 +302,8 @@ extension CompositeUnit: Canonicalizable {
     ///
     /// This checks whether the stored factors already have the structure produced by `canonicalized()`.
     public var isCanonicalized: Bool {
-        return self.isSimplified == true && self.isNormalized == true
+        return self.isSimplified == true
+            && self.isNormalized == true
     }
 
     /// Simplifies matching factors and then orders their representations consistently.
@@ -366,11 +311,27 @@ extension CompositeUnit: Canonicalizable {
     /// - Returns: The simplified and normalized unit, without conversion to coherent SI units.
     /// - Precondition: `isCanonicalizable` is `true`.
     public func canonicalized() -> Self {
-        precondition(
-            self.isCanonicalizable == true,
-            "The composite unit must be canonicalizable."
-        )
-        return self.simplified().normalized()
+        guard let unit: Self = self._canonicalized() else {
+            preconditionFailure("The composite unit must be canonicalizable.")
+        }
+
+        return unit
+    }
+
+    /// Combines matching factors and orders the result without repeating the overflow check.
+    ///
+    /// - Returns: The canonicalized unit, or `nil` if an intermediate exponent sum overflows.
+    private func _canonicalized() -> Self? {
+        guard let factors: Array<Self.Factor> = self._simplified() else {
+            return nil
+        }
+
+        // Removing zero exponents or combining duplicates always reduces the factor count.
+        if factors.count == self.factors.count {
+            return self.normalized()
+        }
+
+        return .init(factors: factors.sorted())
     }
 }
 
@@ -384,37 +345,31 @@ extension CompositeUnit: CanonicallyEquatable {
     /// - Parameter other: The composite unit to compare with this unit.
     /// - Returns: `true` if both units can be canonicalized and have matching dimensions, coefficients and constants.
     public func isCanonicallyEqual(to other: Self) -> Bool {
-        guard self.isCanonicalizable == true,
-            other.isCanonicalizable == true,
+        guard let lhs: Self = self._canonicalized(),
+            let rhs: Self = other._canonicalized(),
             self.isCompatible(with: other) == true
         else {
             return false
         }
 
-        let lhs: Self = self.canonicalized()
-        let rhs: Self = other.canonicalized()
-
-        return lhs.coefficient == rhs.coefficient && lhs.constant == rhs.constant
+        return lhs.scale.isCanonicallyEqual(to: rhs.scale, as: Self.Value.self)
     }
 }
 
 // MARK: - ComposableUnit
 
 extension CompositeUnit: ComposableUnit {
-    /// Creates a single dimensionless factor with the specified conversion parameters and symbol.
+    /// Creates a single dimensionless factor with the specified transformation and symbol.
     ///
     /// - Parameters:
-    ///   - coefficient: The multiplicative scale relative to the dimensionless reference.
-    ///   - constant: The additive offset, defaulting to zero.
+    ///   - scale: The transformation that converts values to the dimensionless reference.
     ///   - symbol: The display label for the factor.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
         let unit: Self.Definition = .init(
-            coefficient: coefficient,
-            constant: constant,
+            scale: scale,
             symbol: symbol,
             dimension: .init()
         )
@@ -422,26 +377,30 @@ extension CompositeUnit: ComposableUnit {
         self.factors = [factor]
     }
 
-    /// The product of the captured coefficients raised to their factor exponents.
+    /// The transformation derived from the ordered factors.
     ///
-    /// Evaluation follows stored factor order and may overflow or underflow.
-    public var coefficient: Self.Value {
-        return self.factors.reduce(1) { result, factor in
-            // Coherent unit factors have scale one, regardless of their exponent.
-            guard factor.unit.coefficient != 1 else {
-                return result
+    /// A single active factor with exponent one retains its offset. Other combinations multiply
+    /// the coefficient expressions in factor order, deferring evaluation until the scale is used.
+    public var scale: Scale {
+        var factors = self.factors.lazy.filter { $0.exponent != 0 }.makeIterator()
+        guard let first = factors.next() else {
+            return .init()
+        }
+
+        guard let second = factors.next() else {
+            if first.exponent == 1 {
+                return first.unit.scale
             }
 
-            return result * factor.raisedCoefficient
+            return .init(coefficient: first.raisedCoefficient)
         }
-    }
 
-    /// The offset of the single active factor, or zero for an offset-free composition.
-    public var constant: Self.Value {
-        guard let factor: Self.Factor = self.factors.first(where: { $0.exponent != 0 }), factor.exponent == 1 else {
-            return 0
+        var coefficient: AnyMathematicalExpression = .init(Product(first.raisedCoefficient, second.raisedCoefficient))
+        while let factor = factors.next() {
+            coefficient = .init(Product(coefficient, factor.raisedCoefficient))
         }
-        return factor.unit.constant
+
+        return .init(coefficient: coefficient)
     }
 
     /// The stored factors formatted with multiplication dots and signed superscript exponents.
@@ -477,8 +436,8 @@ extension CompositeUnit: ComposableUnit {
 extension CompositeUnit: CustomDebugStringConvertible {
     public var debugDescription: String {
         return """
-            CompositeUnit(coefficient: \(self.coefficient), constant: \(self.constant), symbol: \
-            \(self.symbol.debugDescription), dimension: \(self.dimension))
+            \(Self.self)(scale: \(String(reflecting: self.scale)), symbol: \(String(reflecting: self.symbol)), \
+            dimension: \(String(reflecting: self.dimension)))
             """
     }
 }
@@ -492,10 +451,9 @@ extension CompositeUnit: CustomStringConvertible {}
 extension CompositeUnit: Decodable {
     /// Decodes factors and validates their conversion definitions and constant combinations.
     ///
-    /// The wire format is simply an array of factors; no redundant aggregate properties are encoded. Factors retain
-    /// their order, duplicates, and zero exponents. Omitted constants and dimension entries default to zero;
-    /// explicit zeros remain accepted. The single dimensionless NaT factor is also accepted when the
-    /// decoder supports its NaN parameters. Derived coefficients and dimensions are not evaluated.
+    /// Each factor stores its scale, symbol, dimension, and exponent. Factors retain their order, duplicates,
+    /// and zero exponents. Omitted dimension entries default to zero. The single dimensionless NaT factor
+    /// uses named NaN expressions for both parameters. Derived coefficients and dimensions are not evaluated.
     ///
     /// - Parameter decoder: The decoder supplying the factor array.
     /// - Throws: A decoding error if a factor cannot be decoded, or if the factors describe neither a valid
@@ -508,9 +466,9 @@ extension CompositeUnit: Decodable {
             factors.count == 1
             && factors[0].exponent == 1
             && factors[0].unit.dimension.isDimensionless == true
-            && factors[0].unit.coefficient.isNaN == true
-            && factors[0].unit.constant.isNaN == true
             && factors[0].unit.symbol == "NaT"
+            && factors[0].unit.scale.coefficient.evaluated(as: Self.Value.self).isNaN == true
+            && factors[0].unit.scale.constant.evaluated(as: Self.Value.self).isNaN == true
 
         guard validator.validate() == true || isNaTRepresentation == true else {
             throw DecodingError.dataCorruptedError(
@@ -528,7 +486,7 @@ extension CompositeUnit: Decodable {
 extension CompositeUnit: Encodable {
     /// Encodes the captured unit definitions and their exponents as an array of factors.
     ///
-    /// Zero constants and zero dimension entries are omitted. Factor order, duplicates, and zero factor exponents
+    /// Only zero dimension entries are omitted. Factor order, duplicates, and zero factor exponents
     /// are preserved, and every factor retains its dimension object even when that object is empty.
     ///
     /// - Parameter encoder: The encoder receiving the factors in their stored order.
@@ -592,12 +550,13 @@ extension CompositeUnit: Normalizable {
         return true
     }
 
-    /// Returns the factors ordered by SI dimension, then by ascending coefficient within the same dimension.
+    /// Returns the factors ordered by SI dimension, symbol, and exponent.
     ///
     /// The first nonzero base dimension determines the group: length, mass, time, electric current, thermodynamic
     /// temperature, substance amount, then luminous intensity. Dimensionless units come last. Different derived
-    /// dimensions within a group are ordered lexicographically by their exponent vectors. Equal dimensions and
-    /// coefficients are ordered by constant, symbol, then factor exponent. Duplicates and zero exponents are retained.
+    /// dimensions within a group are ordered lexicographically by their exponent vectors. Use distinct symbols
+    /// for different units within a dimension. Factors with matching dimensions, symbols, and exponents retain
+    /// their relative order. Duplicates and zero exponents are retained.
     /// Reordering floating-point products may introduce rounding differences.
     ///
     /// - Returns: A consistently ordered unit without combining or cancelling factors.
@@ -666,6 +625,10 @@ extension CompositeUnit: Simplifiable {
     ///
     /// - Returns: The simplified factors, or `nil` if an intermediate exponent sum overflows.
     private func _simplified() -> Array<Self.Factor>? {
+        if self.factors.count == 1, self.factors[0].exponent != 0 {
+            return self.factors
+        }
+
         var exponents: Dictionary<Self.Definition, Int> = [:]
 
         for factor in self.factors
@@ -677,6 +640,10 @@ extension CompositeUnit: Simplifiable {
             }
 
             exponents[factor.unit] = sum.partialValue
+        }
+
+        if exponents.count == self.factors.count {
+            return self.factors
         }
 
         var simplifiedFactors: Array<Self.Factor> = []

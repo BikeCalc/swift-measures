@@ -12,25 +12,26 @@ import NumericsExtended
 
 /// A unit of measure for mass.
 @CaseIterableUnits
-@MetricUnits(name: "gram", symbol: "g", coefficient: 1e-3)
+@MetricUnits(name: "gram", symbol: "g", coefficient: Quotient(1, 1_000))
 public struct Mass {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(mass: 1)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(mass: 1)
 
     /// Returns a unit of force by multiplying the specified units.
     ///
@@ -100,19 +101,25 @@ public struct Mass {
 
     /// The approximate solar mass in kilograms.
     public static let solar: Self = .init(
-        coefficient: 1.98892e+30,
+        scale: Scale(
+            coefficient: Product(198_892_000_000, NumericsExtended.Power(10, 19))
+        ),
         symbol: "Mo"
     )
 
     /// The approximate Jupiter mass in kilograms.
     public static let jupiter: Self = .init(
-        coefficient: 1.898e+27,
+        scale: Scale(
+            coefficient: Product(1_898, NumericsExtended.Power(10, 24))
+        ),
         symbol: "Mj"
     )
 
     /// The approximate Earth mass in kilograms.
     public static let earth: Self = .init(
-        coefficient: 5.9722e+24,
+        scale: Scale(
+            coefficient: Product(59_722, NumericsExtended.Power(10, 20))
+        ),
         symbol: "Me"
     )
 
@@ -120,19 +127,25 @@ public struct Mass {
 
     /// The imperial ton unit of mass.
     public static let imperialTon: Self = .init(
-        coefficient: Self.pound.coefficient * 2.24e+3,
+        scale: Scale(
+            coefficient: Product(Self.pound.scale.coefficient, 2_240)
+        ),
         symbol: "imp ton"
     )
 
     /// The imperial hundredweight unit of mass.
     public static let imperialHundredweight: Self = .init(
-        coefficient: Self.pound.coefficient * 112,
+        scale: Scale(
+            coefficient: Product(Self.pound.scale.coefficient, 112)
+        ),
         symbol: "imp cwt"
     )
 
     /// The stone unit of mass.
     public static let stone: Self = .init(
-        coefficient: Self.pound.coefficient * 14,
+        scale: Scale(
+            coefficient: Product(Self.pound.scale.coefficient, 14)
+        ),
         symbol: "st"
     )
 
@@ -140,13 +153,15 @@ public struct Mass {
 
     /// The metric ton unit of mass.
     public static let metricTon: Self = .init(
-        coefficient: Self.megagram.coefficient,
+        scale: Self.megagram.scale,
         symbol: "t"
     )
 
     /// The carat unit of mass.
     public static let carat: Self = .init(
-        coefficient: 2e-4,
+        scale: Scale(
+            coefficient: Quotient(1, 5_000)
+        ),
         symbol: "ct"
     )
 
@@ -154,13 +169,17 @@ public struct Mass {
 
     /// The troy pound unit of mass.
     public static let troyPound: Self = .init(
-        coefficient: Self.troyOunce.coefficient * 12,
+        scale: Scale(
+            coefficient: Product(Self.troyOunce.scale.coefficient, 12)
+        ),
         symbol: "tlb"
     )
 
     /// The troy ounce unit of mass.
     public static let troyOunce: Self = .init(
-        coefficient: Self.grain.coefficient * 480,
+        scale: Scale(
+            coefficient: Product(Self.grain.scale.coefficient, 480)
+        ),
         symbol: "toz"
     )
 
@@ -168,31 +187,41 @@ public struct Mass {
 
     /// The pound unit of mass.
     public static let pound: Self = .init(
-        coefficient: 4.5359237e-1,
+        scale: Scale(
+            coefficient: Quotient(45_359_237, 100_000_000)
+        ),
         symbol: "lb"
     )
 
     /// The ounce unit of mass.
     public static let ounce: Self = .init(
-        coefficient: Self.pound.coefficient / 16,
+        scale: Scale(
+            coefficient: Quotient(Self.pound.scale.coefficient, 16)
+        ),
         symbol: "oz"
     )
 
     /// The dram unit of mass.
     public static let dram: Self = .init(
-        coefficient: Self.ounce.coefficient / 16,
+        scale: Scale(
+            coefficient: Quotient(Self.ounce.scale.coefficient, 16)
+        ),
         symbol: "dr"
     )
 
     /// The pennyweight unit of mass.
     public static let pennyweight: Self = .init(
-        coefficient: Self.grain.coefficient * 24,
+        scale: Scale(
+            coefficient: Product(Self.grain.scale.coefficient, 24)
+        ),
         symbol: "dwt"
     )
 
     /// The grain unit of mass.
     public static let grain: Self = .init(
-        coefficient: Self.pound.coefficient / 7e+3,
+        scale: Scale(
+            coefficient: Quotient(Self.pound.scale.coefficient, 7_000)
+        ),
         symbol: "gr"
     )
 
@@ -200,25 +229,33 @@ public struct Mass {
 
     /// The U.S. ton unit of mass.
     public static let usTon: Self = .init(
-        coefficient: Self.pound.coefficient * 2e+3,
+        scale: Scale(
+            coefficient: Product(Self.pound.scale.coefficient, 2_000)
+        ),
         symbol: "US ton"
     )
 
     /// The U.S. hundredweight unit of mass.
     public static let usHundredweight: Self = .init(
-        coefficient: Self.pound.coefficient * 1e+2,
+        scale: Scale(
+            coefficient: Product(Self.pound.scale.coefficient, NumericsExtended.Power(10, 2))
+        ),
         symbol: "US cwt"
     )
 
     /// The slug unit of mass.
     public static let slug: Self = .init(
-        coefficient: 1.45939e+1,
+        scale: Scale(
+            coefficient: Quotient(145_939, 10_000)
+        ),
         symbol: "slg"
     )
 
     /// The blob unit of mass.
     public static let blob: Self = .init(
-        coefficient: Self.slug.coefficient * 12,
+        scale: Scale(
+            coefficient: Product(Self.slug.scale.coefficient, 12)
+        ),
         symbol: "blb"
     )
 }

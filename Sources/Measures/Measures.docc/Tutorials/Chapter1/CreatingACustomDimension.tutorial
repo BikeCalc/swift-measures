@@ -30,21 +30,21 @@
             }
 
             @Step {
-                Add the coefficient, constant, and symbol required by `Unit`.
+                Add the scale and symbol required by `Unit`. The scale stores the coefficient and constant as
+                expressions.
 
                 @Code(name: "DataTransferRate.swift", file: "01-01-04.swift")
             }
 
             @Step {
-                Add an initializer for creating units. Give `constant` a default value of zero because most units only
-                scale relative to their base unit and don't require an additive offset.
+                Implement `init(scale:symbol:)` to preserve the transformation and symbol supplied by the caller.
 
                 @Code(name: "DataTransferRate.swift", file: "01-01-05.swift")
             }
 
             @Step {
-                Define the base unit as one bit per second. Its coefficient is `1` because every other unit is expressed
-                relative to it, and its symbol is `b/s`.
+                Define the base unit as one bit per second. Use `Scale()` because readings in this unit are already on
+                the reference scale. Its symbol is `b/s`.
 
                 @Code(name: "DataTransferRate.swift", file: "01-01-06.swift")
             }
@@ -62,8 +62,8 @@
             }
 
             @Step {
-                Calculate the new unit's coefficient by dividing the memory unit's coefficient by the time unit's
-                coefficient.
+                Define the scale using the quotient of the memory and time coefficient expressions. This defers
+                division until the scale is evaluated.
 
                 @Code(name: "DataTransferRate.swift", file: "01-01-09.swift")
             }
@@ -75,7 +75,7 @@
             }
 
             @Step {
-                Delegate to the existing initializer using the calculated coefficient and symbol.
+                Delegate to the existing initializer using the scale and symbol.
 
                 @Code(name: "DataTransferRate.swift", file: "01-01-11.swift")
             }

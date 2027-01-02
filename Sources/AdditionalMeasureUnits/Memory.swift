@@ -17,19 +17,20 @@ import NumericsExtended
 @MetricUnits(name: "bit", symbol: "b")
 @BinaryUnits(name: "bit", symbol: "b")
 public struct Memory {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
 }

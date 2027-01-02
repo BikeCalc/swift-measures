@@ -19,9 +19,9 @@ internal struct ConvertedLengthMeasureEncodableTests {
     @Test(
         "Encode to JSON succeeds",
         arguments: [
-            (.init(1, .meter), #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#),
-            (.init(100, .centimeter), #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#),
-            (.init(1_000, .millimeter), #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#)
+            (.init(1, .meter), #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#),
+            (.init(100, .centimeter), #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#),
+            (.init(1_000, .millimeter), #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#)
         ] as Array<(Measure<Length>, String)>
     )
     internal func encodeToJSONSucceeds(
@@ -62,18 +62,18 @@ extension ConvertedLengthMeasureEncodableTests {
     @Test(
         "Configured JSON encoding preserves NaT representation",
         arguments: [
-            (.nat, #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#),
+            (.nat, #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#),
             (
                 .init(Double.nan, .meter),
-                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
+                #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.infinity, .meter),
-                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
+                #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#
             ),
             (
                 .init(Double.negativeInfinity, .meter),
-                #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#
+                #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#
             )
         ] as Array<(Measure<Length>, String)>
     )

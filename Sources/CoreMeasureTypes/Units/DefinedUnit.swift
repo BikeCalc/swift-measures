@@ -6,14 +6,15 @@
 // See LICENSE.md for license information
 // See CONTRIBUTORS.txt for the list of Measures project authors
 
+import NumericsExtended
+
 /// A unit with an explicit conversion definition and a shared base unit.
 ///
 /// Conformance does not require an SI dimension. Units that support dimensional composition also conform to
 /// `ComposableUnit`.
 ///
-/// The default Codable implementations use coefficient, constant, and symbol as their serialized representation. The
-/// decoder treats an omitted constant as zero and recreates the unit through its initializer. Dimension information is
-/// supplied by the concrete type rather than encoded by this protocol's implementation.
+/// The default Codable implementations preserve the scale's expressions and the unit's symbol.
+/// The concrete unit type supplies the dimension.
 public protocol DefinedUnit: Unit {
     /// The shared reference unit through which values of this unit type are converted.
     static var base: Self { get }
@@ -25,22 +26,17 @@ where Self: Decodable {
         let container: KeyedDecodingContainer<Self.CodingKeys> = try decoder.container(
             keyedBy: Self.CodingKeys.self
         )
-        let coefficient: Self.Value = try container.decode(
-            Self.Value.self,
-            forKey: .coefficient
+        let scale: Scale = try container.decode(
+            Scale.self,
+            forKey: .scale
         )
-        let constant: Self.Value =
-            try container.decodeIfPresent(
-                Self.Value.self,
-                forKey: .constant
-            ) ?? .zero
         let symbol: String = try container.decode(
             String.self,
             forKey: .symbol
         )
+
         self.init(
-            coefficient: coefficient,
-            constant: constant,
+            scale: scale,
             symbol: symbol
         )
     }
@@ -51,12 +47,8 @@ where Self: Encodable {
     public func encode(to encoder: Encoder) throws {
         var container: KeyedEncodingContainer<Self.CodingKeys> = encoder.container(keyedBy: Self.CodingKeys.self)
         try container.encode(
-            self.coefficient,
-            forKey: .coefficient
-        )
-        try container.encode(
-            self.constant,
-            forKey: .constant
+            self.scale,
+            forKey: .scale
         )
         try container.encode(
             self.symbol,
@@ -69,8 +61,7 @@ extension DefinedUnit
 where Self: CustomDebugStringConvertible {
     public var debugDescription: String {
         var fields: Array<String> = [
-            "coefficient: \(self.coefficient)",
-            "constant: \(self.constant)",
+            "scale: \(String(reflecting: self.scale))",
             "symbol: \(String(reflecting: self.symbol))"
         ]
 

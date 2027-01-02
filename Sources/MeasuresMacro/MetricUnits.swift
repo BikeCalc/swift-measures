@@ -6,17 +6,20 @@
 // See LICENSE.md for license information
 // See CONTRIBUTORS.txt for the list of Measures project authors
 
+import NumericsExtended
+
 // swift-format-ignore
 /// Generates the complete set of SI-prefixed units for a measurable dimension.
 ///
 /// - Parameter name: The unprefixed unit name.
 /// - Parameter symbol: The unprefixed unit symbol.
-/// - Parameter coefficient: The unprefixed unit's coefficient relative to the dimension's base unit.
+/// - Parameter coefficient: A mathematical expression for the unprefixed unit's coefficient relative to the
+///   dimension's base unit, defaulting to one.
 @attached(member, names: arbitrary)
 package macro MetricUnits(
     name: String,
     symbol: String,
-    coefficient: Double = 1
+    coefficient: AnyMathematicalExpression.Expression = 1
 ) = #externalMacro(
     module: "MeasuresMacroPlugin",
     type: "MetricUnitsMacro"

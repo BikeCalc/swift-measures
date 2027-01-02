@@ -13,30 +13,33 @@ import NumericsExtended
 /// A unit of measure for area.
 @CaseIterableUnits
 public struct Area {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(length: 2)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(length: 2)
 
     /// Creates a unit of area by squaring the specified length unit.
     ///
     /// - Parameter length: The length unit to square.
     internal init(squaring length: Length) {
         self.init(
-            coefficient: length.coefficient * length.coefficient,
+            scale: Scale(
+                coefficient: NumericsExtended.Power(length.scale.coefficient, 2)
+            ),
             symbol: length.symbol + "²"
         )
     }
@@ -71,13 +74,17 @@ public struct Area {
 
     /// The acre unit of area.
     public static let acre: Self = .init(
-        coefficient: Self(squaring: .chain).coefficient * 10,
+        scale: Scale(
+            coefficient: Product(Self(squaring: .chain).scale.coefficient, 10)
+        ),
         symbol: "ac"
     )
 
     /// The rood unit of area.
     public static let rood: Self = .init(
-        coefficient: Self.perch.coefficient * 40,
+        scale: Scale(
+            coefficient: Product(Self.perch.scale.coefficient, 40)
+        ),
         symbol: "roo"
     )
 
@@ -88,7 +95,9 @@ public struct Area {
 
     /// The township unit of area.
     public static let township: Self = .init(
-        coefficient: Self.squareMile.coefficient * 36,
+        scale: Scale(
+            coefficient: Product(Self.squareMile.scale.coefficient, 36)
+        ),
         symbol: "twp"
     )
 
@@ -96,25 +105,31 @@ public struct Area {
 
     /// The hectare unit of area.
     public static let hectare: Self = .init(
-        coefficient: 1e+4,
+        scale: Scale(
+            coefficient: NumericsExtended.Power(10, 4)
+        ),
         symbol: "ha"
     )
 
     /// The decare unit of area.
     public static let decare: Self = .init(
-        coefficient: 1e+3,
+        scale: Scale(
+            coefficient: NumericsExtended.Power(10, 3)
+        ),
         symbol: "daa"
     )
 
     /// The are unit of area.
     public static let are: Self = .init(
-        coefficient: 1e+2,
+        scale: Scale(
+            coefficient: NumericsExtended.Power(10, 2)
+        ),
         symbol: "a"
     )
 
     /// The centiare unit of area.
     public static let centiare: Self = .init(
-        coefficient: 1,
+        scale: Scale(),
         symbol: "ca"
     )
 }

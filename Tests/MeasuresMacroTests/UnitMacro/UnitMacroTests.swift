@@ -19,19 +19,33 @@ import Testing
 internal struct UnitMacroTests {
     internal init() {}
 
-    @Test("Expands prefixed units")
-    internal func expansion() {
+    @Test(
+        "Expands prefixed units using a scale",
+        arguments: [
+            ("1", "prefix.scale"),
+            ("8", "Scale(coefficient: Product(prefix.scale.coefficient, 8))"),
+            ("Quotient(1, 1_000)", "Scale(coefficient: Product(prefix.scale.coefficient, Quotient(1, 1_000)))"),
+            (
+                "Product(3, Quotient(1, 4))",
+                "Scale(coefficient: Product(prefix.scale.coefficient, Product(3, Quotient(1, 4))))"
+            )
+        ]
+    )
+    internal func expansionWithScale(
+        coefficient: String,
+        expected: String
+    ) {
         // swift-format-ignore
         assertExpansion(
             """
-            @BasicScaleUnits(name: "bite", symbol: "B", coefficient: 2)
+            @BasicScaleUnits(name: "bite", symbol: "B", coefficient: \(coefficient))
             struct Biscuit {
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
             }
             """,
             expandedSource: """
             struct Biscuit {
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
 
                 /// Creates a unit by applying a prefix to the unprefixed unit.
                 ///
@@ -39,8 +53,7 @@ internal struct UnitMacroTests {
                 /// - Returns: The prefixed unit.
                 private static func bite(_ prefix: BasicScaleUnitPrefix) -> Self {
                     return .init(
-                        coefficient: prefix.coefficient * 2,
-                        constant: 0,
+                        scale: \(expected),
                         symbol: prefix.symbol + "B"
                     )
                 }
@@ -66,13 +79,13 @@ internal struct UnitMacroTests {
             @BasicScaleUnits(name: "bite", symbol: "B")
             struct Biscuit {
                 static let largebite: Self
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
             }
             """,
             expandedSource: """
             struct Biscuit {
                 static let largebite: Self
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
 
                 /// Creates a unit by applying a prefix to the unprefixed unit.
                 ///
@@ -80,8 +93,7 @@ internal struct UnitMacroTests {
                 /// - Returns: The prefixed unit.
                 private static func bite(_ prefix: BasicScaleUnitPrefix) -> Self {
                     return .init(
-                        coefficient: prefix.coefficient * 1,
-                        constant: 0,
+                        scale: prefix.scale,
                         symbol: prefix.symbol + "B"
                     )
                 }
@@ -105,12 +117,12 @@ internal struct UnitMacroTests {
             @BasicScaleUnits(name: "bite", symbol: "B")
             @ExtendedScaleUnits(name: "bite", symbol: "B")
             struct Biscuit {
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
             }
             """,
             expandedSource: """
             struct Biscuit {
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
 
                 /// Creates a unit by applying a prefix to the unprefixed unit.
                 ///
@@ -118,8 +130,7 @@ internal struct UnitMacroTests {
                 /// - Returns: The prefixed unit.
                 private static func bite(_ prefix: BasicScaleUnitPrefix) -> Self {
                     return .init(
-                        coefficient: prefix.coefficient * 1,
-                        constant: 0,
+                        scale: prefix.scale,
                         symbol: prefix.symbol + "B"
                     )
                 }
@@ -139,8 +150,7 @@ internal struct UnitMacroTests {
                 /// - Returns: The prefixed unit.
                 private static func bite(_ prefix: ExtendedScaleUnitPrefix) -> Self {
                     return .init(
-                        coefficient: prefix.coefficient * 1,
-                        constant: 0,
+                        scale: prefix.scale,
                         symbol: prefix.symbol + "B"
                     )
                 }
@@ -197,8 +207,32 @@ internal struct UnitMacroTests {
             """,
             diagnostics: [
                 DiagnosticSpec(
-                    message: "The structure must declare an initializer with coefficient, constant and symbol "
-                        + "parameters.",
+                    message: "The structure must declare init(scale:symbol:).",
+                    line: 1,
+                    column: 1
+                )
+            ]
+        )
+    }
+
+    @Test("Rejects a numeric initializer without a scale initializer")
+    internal func numericInitializer() {
+        // swift-format-ignore
+        assertExpansion(
+            """
+            @BasicScaleUnits(name: "bite", symbol: "B")
+            struct Biscuit {
+                init(coefficient: Double, constant: Double, symbol: String) {}
+            }
+            """,
+            expandedSource: """
+            struct Biscuit {
+                init(coefficient: Double, constant: Double, symbol: String) {}
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(
+                    message: "The structure must declare init(scale:symbol:).",
                     line: 1,
                     column: 1
                 )

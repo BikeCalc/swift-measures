@@ -19,9 +19,12 @@ internal struct LengthTests {
     @Test(
         "Multiplying by Force returns Energy",
         arguments: [
-            (.millimeter, .millinewton, .init(coefficient: 1e-6, symbol: "mN·mm")),
-            (.meter, .newton, .init(coefficient: 1, symbol: "N·m")),
-            (.kilometer, .kilonewton, .init(coefficient: 1e+6, symbol: "kN·km"))
+            (
+                .millimeter, .millinewton,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mN·mm")
+            ),
+            (.meter, .newton, .init(scale: Scale(), symbol: "N·m")),
+            (.kilometer, .kilonewton, .init(scale: Scale(coefficient: 1_000_000), symbol: "kN·km"))
         ] as Array<(Length, Force, Energy)>
     )
     internal func multiplyingByForceReturnsEnergy(
@@ -30,17 +33,24 @@ internal struct LengthTests {
         expected: Energy
     ) {
         let result: Energy = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 
     @Test(
         "Dividing by Time returns Speed",
         arguments: [
-            (.millimeter, .kilosecond, .init(coefficient: 1e-6, symbol: "mm/ks")),
-            (.meter, .second, .init(coefficient: 1, symbol: "m/s")),
-            (.kilometer, .millisecond, .init(coefficient: 1e+6, symbol: "km/ms"))
+            (
+                .millimeter, .kilosecond,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mm/ks")
+            ),
+            (.meter, .second, .init(scale: Scale(), symbol: "m/s")),
+            (.kilometer, .millisecond, .init(scale: Scale(coefficient: 1_000_000), symbol: "km/ms"))
         ] as Array<(Length, Time, Speed)>
     )
     internal func dividingByTimeReturnsSpeed(
@@ -49,8 +59,12 @@ internal struct LengthTests {
         expected: Speed
     ) {
         let result: Speed = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

@@ -28,42 +28,38 @@ internal struct CompositeUnitFactorValidator {
     /// Nonzero offsets require a single active factor with exponent one. Zero exponents are inactive, but their unit
     /// definitions must still have finite positive coefficients and finite constants.
     ///
-    /// - Returns: A boolean value indicating whether every conversion definition and constant combination is valid.
-    internal func validate() -> Bool {
-        /// Checks that every factor's unit has a valid conversion, including inactive factors.
-        ///
-        /// - Returns: A boolean value indicating whether every unit's coefficient is finite and positive and its
-        ///   constant is finite.
-        func hasValidConversions() -> Bool {
-            for factor in self.factors
-            where factor.unit.hasValidConversion == false {
+    /// - Parameter requiringLinearScales: Whether every active factor must have a linear scale.
+    /// - Returns: A Boolean value indicating whether all scales and their offsets are valid for this composition.
+    internal func validate(requiringLinearScales: Bool = false) -> Bool {
+        var activeFactorCount: Int = 0
+        var hasOffset: Bool = false
+
+        for factor in self.factors {
+            let scale: ResolvedTransformation<CompositeUnit.Value> = factor.unit.scale.resolved(
+                as: CompositeUnit.Value.self
+            )
+            guard scale.monotonicity == .strictlyIncreasing else {
                 return false
             }
 
-            return true
-        }
+            guard factor.exponent != 0 else {
+                continue
+            }
 
-        /// Checks that nonzero constants are used only by a standalone active factor.
-        ///
-        /// - Returns: A boolean value indicating whether all active constants are zero or the sole active factor has
-        ///   exponent one.
-        func hasValidConstants() -> Bool {
-            let activeFactors: Array<CompositeUnit.Factor> = self.factors
-                .filter { $0.exponent != 0 }
-
-            for factor in activeFactors
-            where factor.unit.constant != 0 {
-                guard activeFactors.count == 1 else {
+            activeFactorCount += 1
+            if scale.linearity != .linear {
+                guard requiringLinearScales == false, factor.exponent == 1 else {
                     return false
                 }
 
-                return factor.exponent == 1
+                hasOffset = true
             }
 
-            return true
+            if hasOffset == true && activeFactorCount > 1 {
+                return false
+            }
         }
 
-        return hasValidConversions() == true
-            && hasValidConstants() == true
+        return true
     }
 }

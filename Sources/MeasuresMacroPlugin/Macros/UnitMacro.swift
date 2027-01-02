@@ -125,8 +125,8 @@ extension UnitMacro {
             return []
         }
 
-        // The generated factory requires an initializer with coefficient, constant and symbol parameters.
-        guard declaration.hasUnitInitializer == true else {
+        // Member macros can only inspect initializers declared directly in the structure.
+        guard declaration.hasInitializer(labels: ["scale", "symbol"]) else {
             context.diagnose(
                 Diagnostic(
                     node: Syntax(declaration),
@@ -137,6 +137,13 @@ extension UnitMacro {
         }
 
         let coefficient: ExprSyntax = arguments.first(where: { $0.label?.text == "coefficient" })?.expression ?? "1"
+        let scale: ExprSyntax =
+            if coefficient.trimmedDescription == "1" {
+                "prefix.scale"
+            } else {
+                "Scale(coefficient: Product(prefix.scale.coefficient, \(coefficient)))"
+            }
+
         let typeName: String = declaration.cast(StructDeclSyntax.self).name.text
         let dimension: String = typeName.splitBeforeUppercase().lowercased()
         let declaredProperties: Set<String> = declaration.staticPropertyNames
@@ -152,8 +159,7 @@ extension UnitMacro {
             /// - Returns: The prefixed unit.
             private static func \(raw: name)(_ prefix: \(raw: prefixTypeName)) -> Self {
                 return .init(
-                    coefficient: prefix.coefficient * \(coefficient),
-                    constant: 0,
+                    scale: \(scale),
                     symbol: prefix.symbol + \(literal: symbol)
                 )
             }

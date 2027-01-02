@@ -14,26 +14,27 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "gray", symbol: "Gy")
 public struct AbsorbedDose {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: 2,
         time: -2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of absorbed dose from the specified units.
     ///
@@ -47,7 +48,9 @@ public struct AbsorbedDose {
         mass: Mass
     ) {
         self.init(
-            coefficient: energy.coefficient * (1 / mass.coefficient),
+            scale: Scale(
+                coefficient: Product(energy.scale.coefficient, Quotient(1, mass.scale.coefficient))
+            ),
             symbol: energy.symbol + "/" + mass.symbol
         )
     }

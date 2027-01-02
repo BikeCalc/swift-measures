@@ -19,9 +19,19 @@ internal struct ConvertedLengthMeasureDecodableTests {
     @Test(
         "Decode from JSON succeeds",
         arguments: [
-            (#"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":1}"#, .init(1, .meter)),
-            (#"{"unit":{"coefficient":0.01,"constant":0,"symbol":"cm"},"value":100}"#, .init(100, .centimeter)),
-            (#"{"unit":{"coefficient":0.001,"constant":0,"symbol":"mm"},"value":1000}"#, .init(1_000, .millimeter))
+            (#"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":1}"#, .init(1, .meter)),
+            (
+                """
+                {"unit":{"scale":{"aff":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":2}}}},"cons":0}},\
+                "symbol":"cm"},"value":100}
+                """, .init(100, .centimeter)
+            ),
+            (
+                """
+                {"unit":{"scale":{"aff":{"coef":{"quot":{"divd":1,"divr":{"pow":{"base":10,"exp":3}}}},"cons":0}},\
+                "symbol":"mm"},"value":1000}
+                """, .init(1_000, .millimeter)
+            )
         ] as Array<(String, Measure<Length>)>
     )
     internal func decodeFromJSONSucceeds(
@@ -40,7 +50,7 @@ internal struct ConvertedLengthMeasureDecodableTests {
         "Decode from JSON throws",
         arguments: [
             #"{"value":1}"#,
-            #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"}}"#,
+            #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"}}"#,
             #"{"unit":"m","value":1}"#,
             #"[1,"m"]"#,
             #"true"#
@@ -61,10 +71,10 @@ internal struct ConvertedLengthMeasureDecodableTests {
 
 extension ConvertedLengthMeasureDecodableTests {
     private static let nonfiniteJSONArguments: Array<String> = [
-        #"{"unit":{"coefficient":"nan","constant":"nan","symbol":"NaT"},"value":"nan"}"#,
-        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"nan"}"#,
-        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"inf"}"#,
-        #"{"unit":{"coefficient":1,"constant":0,"symbol":"m"},"value":"-inf"}"#
+        #"{"unit":{"scale":{"aff":{"coef":"nan","cons":"nan"}},"symbol":"NaT"},"value":"nan"}"#,
+        #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"nan"}"#,
+        #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"inf"}"#,
+        #"{"unit":{"scale":{"aff":{"coef":1,"cons":0}},"symbol":"m"},"value":"-inf"}"#
     ]
 
     @Test(
@@ -99,8 +109,8 @@ extension ConvertedLengthMeasureDecodableTests {
         )
         #expect(result.wrappedValue.isNaT == true)
         #expect(result.wrappedValue.value.isNaN == true)
-        #expect(result.wrappedValue.unit.coefficient.isNaN == true)
-        #expect(result.wrappedValue.unit.constant.isNaN == true)
+        #expect(result.wrappedValue.unit.scale.coefficient.evaluated(as: Double.self).isNaN == true)
+        #expect(result.wrappedValue.unit.scale.constant.evaluated(as: Double.self).isNaN == true)
         #expect(result.wrappedValue.unit.symbol == "NaT")
     }
 }

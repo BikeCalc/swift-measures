@@ -14,26 +14,27 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "coulomb", symbol: "C")
 public struct ElectricCharge {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         time: 1,
         electricCurrent: 1
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of electric charge from the specified units.
     ///
@@ -47,7 +48,9 @@ public struct ElectricCharge {
         time: Time
     ) {
         self.init(
-            coefficient: electricCurrent.coefficient * time.coefficient,
+            scale: Scale(
+                coefficient: Product(electricCurrent.scale.coefficient, time.scale.coefficient)
+            ),
             symbol: electricCurrent.symbol + "·" + time.symbol
         )
     }

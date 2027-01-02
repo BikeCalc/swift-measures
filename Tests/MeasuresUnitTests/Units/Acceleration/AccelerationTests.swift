@@ -19,9 +19,15 @@ internal struct AccelerationTests {
     @Test(
         "Multiplying by Mass returns Force",
         arguments: [
-            (.init(coefficient: 1e-3, symbol: "mm/s²"), .gram, .init(coefficient: 1e-6, symbol: "g·mm/s²")),
-            (.meterPerSquareSecond, .kilogram, .init(coefficient: 1, symbol: "kg·m/s²")),
-            (.init(coefficient: 1e+3, symbol: "km/s²"), .megagram, .init(coefficient: 1e+6, symbol: "Mg·km/s²"))
+            (
+                .init(scale: Scale(coefficient: Quotient(1, 1_000)), symbol: "mm/s²"), .gram,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "g·mm/s²")
+            ),
+            (.meterPerSquareSecond, .kilogram, .init(scale: Scale(), symbol: "kg·m/s²")),
+            (
+                .init(scale: Scale(coefficient: 1_000), symbol: "km/s²"), .megagram,
+                .init(scale: Scale(coefficient: 1_000_000), symbol: "Mg·km/s²")
+            )
         ] as Array<(Acceleration, Mass, Force)>
     )
     internal func multiplyingByMassReturnsForce(
@@ -30,8 +36,12 @@ internal struct AccelerationTests {
         expected: Force
     ) {
         let result: Force = lhs * rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

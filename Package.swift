@@ -20,7 +20,7 @@ let package: Package = .init(
     dependencies: [
         .package(
             url: "https://github.com/bikecalc/swift-numerics-extended.git",
-            from: "3.6.0"
+            branch: "feature/mathematical-transformations"
         ),
         .package(
             url: "https://github.com/swiftlang/swift-docc-plugin.git",
@@ -124,7 +124,11 @@ let package: Package = .init(
         .target(
             name: "MeasuresMacro",
             dependencies: [
-                "MeasuresMacroPlugin"
+                "MeasuresMacroPlugin",
+                .product(
+                    name: "NumericsExtended",
+                    package: "swift-numerics-extended"
+                )
             ]
         ),
         .testTarget(

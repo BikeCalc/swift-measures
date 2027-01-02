@@ -6,6 +6,8 @@
 // See LICENSE.md for license information
 // See CONTRIBUTORS.txt for the list of Measures project authors
 
+import Measures
+
 @testable import CoreMeasureTypes
 
 internal enum ExtendedScaleUnitPrefix: String {
@@ -13,14 +15,14 @@ internal enum ExtendedScaleUnitPrefix: String {
     case none = ""
     case extrasmall
 
-    internal var coefficient: Double {
+    internal var scale: Scale {
         switch self {
         case .extralarge:
-            return 1e6
+            return Scale(coefficient: NumericsExtended.Power(10, 6))
         case .none:
-            return 1
+            return Scale()
         case .extrasmall:
-            return 1e-6
+            return Scale(coefficient: Quotient(1, NumericsExtended.Power(10, 6)))
         }
     }
 

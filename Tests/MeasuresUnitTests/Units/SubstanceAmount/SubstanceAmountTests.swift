@@ -19,9 +19,12 @@ internal struct SubstanceAmountTests {
     @Test(
         "Dividing by Time returns CatalyticActivity",
         arguments: [
-            (.millimole, .kilosecond, .init(coefficient: 1e-6, symbol: "mmol/ks")),
-            (.mole, .second, .init(coefficient: 1, symbol: "mol/s")),
-            (.kilomole, .millisecond, .init(coefficient: 1e+6, symbol: "kmol/ms"))
+            (
+                .millimole, .kilosecond,
+                .init(scale: Scale(coefficient: Quotient(1, 1_000_000)), symbol: "mmol/ks")
+            ),
+            (.mole, .second, .init(scale: Scale(), symbol: "mol/s")),
+            (.kilomole, .millisecond, .init(scale: Scale(coefficient: 1_000_000), symbol: "kmol/ms"))
         ] as Array<(SubstanceAmount, Time, CatalyticActivity)>
     )
     internal func dividingByTimeReturnsCatalyticActivity(
@@ -30,8 +33,12 @@ internal struct SubstanceAmountTests {
         expected: CatalyticActivity
     ) {
         let result: CatalyticActivity = lhs / rhs
-        #expect(abs(result.coefficient - expected.coefficient) <= abs(expected.coefficient) * self.relativeTolerance)
-        #expect(result.constant == expected.constant)
+        let coefficient: Double = result.scale.coefficient.evaluated(as: Double.self)
+        let expectedCoefficient: Double = expected.scale.coefficient.evaluated(as: Double.self)
+        let constant: Double = result.scale.constant.evaluated(as: Double.self)
+        let expectedConstant: Double = expected.scale.constant.evaluated(as: Double.self)
+        #expect(abs(coefficient - expectedCoefficient) <= abs(expectedCoefficient) * self.relativeTolerance)
+        #expect(constant == expectedConstant)
         #expect(result.symbol == expected.symbol)
     }
 }

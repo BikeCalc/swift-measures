@@ -20,15 +20,19 @@ internal struct CompositeUnitMeasureConvertibleTests {
     internal func identicalConversionsPreserveValue() {
         let sourceUnit: CompositeUnit = .init(
             Length(
-                coefficient: 0.01,
-                constant: 1e20,
+                scale: Scale(
+                    coefficient: Quotient(1, 100),
+                    constant: NumericsExtended.Power(10, 20)
+                ),
                 symbol: "source"
             )
         )
         let destinationUnit: CompositeUnit = .init(
             Length(
-                coefficient: 0.01,
-                constant: 1e20,
+                scale: Scale(
+                    coefficient: Quotient(1, 100),
+                    constant: NumericsExtended.Power(10, 20)
+                ),
                 symbol: "destination"
             )
         )
@@ -97,8 +101,7 @@ extension CompositeUnitMeasureConvertibleTests {
     internal func invalidDestinationProducesNaT() {
         let value: Measure<CompositeUnit> = .init(1, .meter)
         let destination: CompositeUnit = .init(
-            coefficient: 0,
-            constant: 0,
+            scale: Scale(coefficient: 0),
             symbol: "w"
         )
         let result: Measure<CompositeUnit> = value.converted(to: destination)

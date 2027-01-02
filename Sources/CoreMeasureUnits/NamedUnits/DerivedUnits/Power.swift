@@ -14,27 +14,28 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "watt", symbol: "W")
 public struct Power {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: 2,
         mass: 1,
         time: -3
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of power from the specified units.
     ///
@@ -48,7 +49,9 @@ public struct Power {
         time: Time
     ) {
         self.init(
-            coefficient: energy.coefficient * (1 / time.coefficient),
+            scale: Scale(
+                coefficient: Product(energy.scale.coefficient, Quotient(1, time.scale.coefficient))
+            ),
             symbol: energy.symbol + "/" + time.symbol
         )
     }
@@ -97,7 +100,9 @@ public struct Power {
 
     /// The mechanical horsepower unit of power.
     public static let mechanicalHorsepower: Self = .init(
-        coefficient: Energy.footPoundForce.coefficient * 550,
+        scale: Scale(
+            coefficient: Product(Energy.footPoundForce.scale.coefficient, 550)
+        ),
         symbol: "hp"
     )
 }

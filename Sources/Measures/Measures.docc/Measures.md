@@ -49,6 +49,7 @@ matching factors and order their representations.
 
 ### Defining Units
 
+- ``/CoreMeasureTypes/Scale``
 - ``/CoreMeasureTypes/Unit``
 - ``/CoreMeasureTypes/ComposableUnit``
 - ``/CoreMeasureTypes/DefinedUnit``

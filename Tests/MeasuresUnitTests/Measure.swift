@@ -12,8 +12,7 @@ extension Measure
 where UnitType == Length {
     internal static var invalid: Self {
         let unit: Length = .init(
-            coefficient: 0,
-            constant: 0,
+            scale: Scale(coefficient: 0),
             symbol: "w"
         )
         return .init(1, unit)
@@ -24,8 +23,7 @@ extension Measure
 where UnitType == CompositeUnit {
     internal static var invalid: Self {
         let unit: Length = .init(
-            coefficient: 0,
-            constant: 0,
+            scale: Scale(coefficient: 0),
             symbol: "w"
         )
         return .init(1, CompositeUnit(unit))

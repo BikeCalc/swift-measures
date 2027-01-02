@@ -14,23 +14,24 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "ampere", symbol: "A")
 public struct ElectricCurrent {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(electricCurrent: 1)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(electricCurrent: 1)
 
     /// Creates a unit of electric current from the specified units.
     ///
@@ -44,7 +45,9 @@ public struct ElectricCurrent {
         time: Time
     ) {
         self.init(
-            coefficient: electricCharge.coefficient * (1 / time.coefficient),
+            scale: Scale(
+                coefficient: Product(electricCharge.scale.coefficient, Quotient(1, time.scale.coefficient))
+            ),
             symbol: electricCharge.symbol + "/" + time.symbol
         )
     }

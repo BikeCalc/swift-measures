@@ -70,6 +70,26 @@ Measures is written in Swift and avoids platform-specific APIs where possible.
 
 ## Demonstration
 
+- Define units using mathematical expressions and derive new units from their scales:
+
+  ```swift
+  let kilometer: Length = .init(
+      scale: Scale(coefficient: NumericsExtended.Power(10, 3)),
+      symbol: "km"
+  )
+  let hour: Time = .init(
+      scale: Scale(coefficient: Product(60, 60)),
+      symbol: "h"
+  )
+  let kilometersPerHour: Speed = .init(
+      scale: Scale(coefficient: Quotient(kilometer.scale.coefficient, hour.scale.coefficient)),
+      symbol: kilometer.symbol + "/" + hour.symbol
+  )
+
+  print(kilometersPerHour)
+  // Prints "km/h"
+  ```
+
 - Keep a `Measure` in one unit while calculating with another:
 
   ```swift

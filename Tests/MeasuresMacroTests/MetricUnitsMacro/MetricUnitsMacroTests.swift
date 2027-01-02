@@ -26,12 +26,12 @@ internal struct MetricUnitsMacroTests {
             """
             @MetricUnits(name: "wibble", symbol: "w")
             struct Nonsense {
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
             }
             """,
             expandedSource: """
             struct Nonsense {
-                init(coefficient: Double, constant: Double, symbol: String) {}
+                init(scale: Scale, symbol: String) {}
 
                 /// Creates a unit by applying a prefix to the unprefixed unit.
                 ///
@@ -39,8 +39,7 @@ internal struct MetricUnitsMacroTests {
                 /// - Returns: The prefixed unit.
                 private static func wibble(_ prefix: MetricUnitPrefix) -> Self {
                     return .init(
-                        coefficient: prefix.coefficient * 1,
-                        constant: 0,
+                        scale: prefix.scale,
                         symbol: prefix.symbol + "w"
                     )
                 }

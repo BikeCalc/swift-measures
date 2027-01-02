@@ -37,13 +37,18 @@ where UnitType: ComposableUnit {
     /// - Returns: `true` if the units are compatible and the converted values are exactly equal, and `false` otherwise.
     public func isCanonicallyEqual<Other>(to other: Measure<Other>) -> Bool
     where Other: ComposableUnit {
-        guard self.isNaT == false, other.isNaT == false, self.unit.isCompatible(with: other.unit) == true else {
+        guard let lhsScale: ResolvedTransformation<Self.Value> = self.resolvedScale,
+            let rhsScale: ResolvedTransformation<Self.Value> = other.resolvedScale,
+            self.unit.isCompatible(with: other.unit) == true
+        else {
             return false
         }
 
-        let lhsValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let rhsValue: Self.Value = other.value * other.unit.coefficient + other.unit.constant
-        return lhsValue.isFinite == true && rhsValue.isFinite == true && lhsValue == rhsValue
+        let lhsValue: Self.Value = lhsScale.applied(at: self.value)
+        let rhsValue: Self.Value = rhsScale.applied(at: other.value)
+        return lhsValue.isFinite == true
+            && rhsValue.isFinite == true
+            && lhsValue == rhsValue
     }
 }
 
@@ -73,28 +78,7 @@ where UnitType: ComposableUnit {
     /// - Returns: A measure expressed in the destination unit, or NaT when conversion cannot produce a finite result.
     public func converted<Destination>(to unit: Destination) -> Measure<Destination>
     where Destination: ComposableUnit {
-        guard self.isNaT == false,
-            unit.coefficient.isFinite == true,
-            unit.coefficient > 0,
-            unit.constant.isFinite == true,
-            self.unit.isCompatible(with: unit) == true
-        else {
-            return .nat
-        }
-
-        // Identical scales and offsets cancel; preserve the value without conversion rounding.
-        if self.unit.coefficient == unit.coefficient, self.unit.constant == unit.constant {
-            return .init(self.value, unit)
-        }
-
-        let referenceValue: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let value: Self.Value = (referenceValue - unit.constant) / unit.coefficient
-
-        guard value.isFinite == true else {
-            return .nat
-        }
-
-        return .init(value, unit)
+        return self.converted(to: unit, compatible: self.unit.isCompatible(with: unit))
     }
 
     /// Returns this measure expressed in its coherent SI unit, applying its scale and offset.
@@ -103,11 +87,11 @@ where UnitType: ComposableUnit {
     ///
     /// - Returns: A measure in its coherent SI unit, or NaT if the source is NaT or the reference value is nonfinite.
     private func convertedToCoherentUnit() -> Measure<CompositeUnit> {
-        guard self.isNaT == false else {
+        guard let scale: ResolvedTransformation<Self.Value> = self.resolvedScale else {
             return .nat
         }
 
-        let value: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let value: Self.Value = scale.applied(at: self.value)
 
         guard value.isFinite == true else {
             return .nat
@@ -214,11 +198,11 @@ where UnitType: ComposableUnit {
     /// // Prints "0.5 m⁻¹"
     /// ```
     public var reciprocal: Self.Reciprocal? {
-        guard self.isNaT == false else {
+        guard let scale: ResolvedTransformation<Self.Value> = self.resolvedScale else {
             return nil
         }
 
-        let value: Self.Value = self.value * self.unit.coefficient + self.unit.constant
+        let value: Self.Value = scale.applied(at: self.value)
 
         guard value.isFinite == true, value != 0 else {
             return nil
@@ -363,12 +347,14 @@ where UnitType: ComposableUnit & Equatable {
     /// - Returns: `true` if an integer power of the base represents this quantity; otherwise, `false`.
     public func isPower<Other>(of other: Measure<Other>) -> Bool
     where Other: ComposableUnit {
-        guard self.isNaT == false, other.isNaT == false else {
+        guard let valueScale: ResolvedTransformation<Self.Value> = self.resolvedScale,
+            let baseScale: ResolvedTransformation<Self.Value> = other.resolvedScale
+        else {
             return false
         }
 
-        let value: Self.Value = self.value * self.unit.coefficient + self.unit.constant
-        let base: Self.Value = other.value * other.unit.coefficient + other.unit.constant
+        let value: Self.Value = valueScale.applied(at: self.value)
+        let base: Self.Value = baseScale.applied(at: other.value)
 
         guard value.isFinite == true, base.isFinite == true else {
             return false
@@ -412,7 +398,8 @@ where UnitType: ComposableUnit & Equatable {
         }
 
         let power: Self.Value = base ** exponent
-        return power.isFinite == true && value == power
+        return power.isFinite == true
+            && value == power
     }
 
     /// Returns this measure raised to an integer power in a composite coherent SI unit.

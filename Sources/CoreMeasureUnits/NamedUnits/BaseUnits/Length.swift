@@ -14,23 +14,24 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "meter", symbol: "m")
 public struct Length {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
 
+    public let dimension: Dimension = .init(length: 1)
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
     public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
+        scale: Scale,
         symbol: String
     ) {
-        self.coefficient = coefficient
-        self.constant = constant
+        self.scale = scale
         self.symbol = symbol
     }
-
-    public let dimension: Dimension = .init(length: 1)
 
     /// Returns a unit of energy by multiplying the specified units.
     ///
@@ -68,19 +69,23 @@ public struct Length {
 
     /// The parsec unit of length.
     public static let parsec: Self = .init(
-        coefficient: 3.086e+16,
+        scale: Scale(
+            coefficient: Product(3_086, NumericsExtended.Power(10, 13))
+        ),
         symbol: "pc"
     )
 
     /// The light year unit of length.
     public static let lightYear: Self = .init(
-        coefficient: 9.4607e+15,
+        scale: Scale(
+            coefficient: Product(94_607, NumericsExtended.Power(10, 11))
+        ),
         symbol: "ly"
     )
 
     /// The astronomical unit unit of length.
     public static let astronomicalUnit: Self = .init(
-        coefficient: 1.496e+11,
+        scale: Scale(coefficient: 149_600_000_000),
         symbol: "au"
     )
 
@@ -88,97 +93,127 @@ public struct Length {
 
     /// The nautical league unit of length.
     public static let nauticalLeague: Self = .init(
-        coefficient: Self.nauticalMile.coefficient * 3,
+        scale: Scale(
+            coefficient: Product(Self.nauticalMile.scale.coefficient, 3)
+        ),
         symbol: "nlea"
     )
 
     /// The league unit of length.
     public static let league: Self = .init(
-        coefficient: Self.mile.coefficient * 3,
+        scale: Scale(
+            coefficient: Product(Self.mile.scale.coefficient, 3)
+        ),
         symbol: "lea"
     )
 
     /// The nautical mile unit of length.
     public static let nauticalMile: Self = .init(
-        coefficient: 1.852e+3,
+        scale: Scale(coefficient: 1_852),
         symbol: "nmi"
     )
 
     /// The mile unit of length.
     public static let mile: Self = .init(
-        coefficient: 1.609344e+3,
+        scale: Scale(
+            coefficient: Quotient(201_168, 125)
+        ),
         symbol: "mi"
     )
 
     /// The cable unit of length.
     public static let cable: Self = .init(
-        coefficient: Self.nauticalMile.coefficient / 10,
+        scale: Scale(
+            coefficient: Quotient(Self.nauticalMile.scale.coefficient, 10)
+        ),
         symbol: "cb"
     )
 
     /// The furlong unit of length.
     public static let furlong: Self = .init(
-        coefficient: 2.01168e+2,
+        scale: Scale(
+            coefficient: Quotient(25_146, 125)
+        ),
         symbol: "fur"
     )
 
     /// The chain unit of length.
     public static let chain: Self = .init(
-        coefficient: Self.inch.coefficient * 792,
+        scale: Scale(
+            coefficient: Product(Self.inch.scale.coefficient, 792)
+        ),
         symbol: "ch"
     )
 
     /// The rod unit of length.
     public static let rod: Self = .init(
-        coefficient: Self.inch.coefficient * 198,
+        scale: Scale(
+            coefficient: Product(Self.inch.scale.coefficient, 198)
+        ),
         symbol: "rd"
     )
 
     /// The fathom unit of length.
     public static let fathom: Self = .init(
-        coefficient: Self.inch.coefficient * 72,
+        scale: Scale(
+            coefficient: Product(Self.inch.scale.coefficient, 72)
+        ),
         symbol: "ftm"
     )
 
     /// The yard unit of length.
     public static let yard: Self = .init(
-        coefficient: Self.inch.coefficient * 36,
+        scale: Scale(
+            coefficient: Product(Self.inch.scale.coefficient, 36)
+        ),
         symbol: "yd"
     )
 
     /// The foot unit of length.
     public static let foot: Self = .init(
-        coefficient: Self.inch.coefficient * 12,
+        scale: Scale(
+            coefficient: Product(Self.inch.scale.coefficient, 12)
+        ),
         symbol: "ft"
     )
 
     /// The link unit of length.
     public static let link: Self = .init(
-        coefficient: 2.01168e-1,
+        scale: Scale(
+            coefficient: Quotient(12_573, 62_500)
+        ),
         symbol: "li"
     )
 
     /// The inch unit of length.
     public static let inch: Self = .init(
-        coefficient: 2.54e-2,
+        scale: Scale(
+            coefficient: Quotient(127, 5_000)
+        ),
         symbol: "in"
     )
 
     /// The pica unit of length.
     public static let pica: Self = .init(
-        coefficient: Self.inch.coefficient / 6,
+        scale: Scale(
+            coefficient: Quotient(Self.inch.scale.coefficient, 6)
+        ),
         symbol: "p"
     )
 
     /// The point unit of length.
     public static let point: Self = .init(
-        coefficient: Self.inch.coefficient / 72,
+        scale: Scale(
+            coefficient: Quotient(Self.inch.scale.coefficient, 72)
+        ),
         symbol: "pt"
     )
 
     /// The thou unit of length.
     public static let thou: Self = .init(
-        coefficient: Self.inch.coefficient / 1_000,
+        scale: Scale(
+            coefficient: Quotient(Self.inch.scale.coefficient, 1_000)
+        ),
         symbol: "th"
     )
 }

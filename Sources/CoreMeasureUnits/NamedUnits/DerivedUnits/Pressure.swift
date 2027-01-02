@@ -14,27 +14,28 @@ import NumericsExtended
 @CaseIterableUnits
 @MetricUnits(name: "pascal", symbol: "Pa")
 public struct Pressure {
-    public let coefficient: Self.Value
-
-    public let constant: Self.Value
+    public let scale: Scale
 
     public let symbol: String
-
-    public init(
-        coefficient: Self.Value,
-        constant: Self.Value = 0,
-        symbol: String
-    ) {
-        self.coefficient = coefficient
-        self.constant = constant
-        self.symbol = symbol
-    }
 
     public let dimension: Dimension = .init(
         length: -1,
         mass: 1,
         time: -2
     )
+
+    /// Creates a unit with a transformation to its reference unit.
+    ///
+    /// - Parameters:
+    ///   - scale: The transformation that converts values to the reference unit.
+    ///   - symbol: The display symbol for the unit.
+    public init(
+        scale: Scale,
+        symbol: String
+    ) {
+        self.scale = scale
+        self.symbol = symbol
+    }
 
     /// Creates a unit of pressure from the specified units.
     ///
@@ -48,7 +49,9 @@ public struct Pressure {
         area: Area
     ) {
         self.init(
-            coefficient: force.coefficient * (1 / area.coefficient),
+            scale: Scale(
+                coefficient: Product(force.scale.coefficient, Quotient(1, area.scale.coefficient))
+            ),
             symbol: force.symbol + "/" + area.symbol
         )
     }
@@ -57,7 +60,9 @@ public struct Pressure {
 
     /// The pounds per square inch unit of pressure.
     public static let poundsPerSquareInch: Self = .init(
-        coefficient: Force.poundForce.coefficient / Area.squareInch.coefficient,
+        scale: Scale(
+            coefficient: Quotient(Force.poundForce.scale.coefficient, Area.squareInch.scale.coefficient)
+        ),
         symbol: "psi"
     )
 
@@ -77,13 +82,17 @@ public struct Pressure {
 
     /// The bar unit of energy.
     public static let bar: Self = .init(
-        coefficient: 1e+5,
+        scale: Scale(
+            coefficient: NumericsExtended.Power(10, 5)
+        ),
         symbol: "bar"
     )
 
     /// The millibar unit of energy.
     public static let millibar: Self = .init(
-        coefficient: 1e+2,
+        scale: Scale(
+            coefficient: NumericsExtended.Power(10, 2)
+        ),
         symbol: "mbar"
     )
 
@@ -91,19 +100,23 @@ public struct Pressure {
 
     /// The atmosphere unit of energy.
     public static let atmosphere: Self = .init(
-        coefficient: 1.01325e+5,
+        scale: Scale(coefficient: 101_325),
         symbol: "atm"
     )
 
     /// The bar unit of energy.
     public static let torr: Self = .init(
-        coefficient: Self.atmosphere.coefficient / 760,
+        scale: Scale(
+            coefficient: Quotient(Self.atmosphere.scale.coefficient, 760)
+        ),
         symbol: "Torr"
     )
 
     /// The millitorr unit of energy.
     public static let millitorr: Self = .init(
-        coefficient: Self.torr.coefficient * 1e-3,
+        scale: Scale(
+            coefficient: Product(Self.torr.scale.coefficient, Quotient(1, 1_000))
+        ),
         symbol: "mTorr"
     )
 }

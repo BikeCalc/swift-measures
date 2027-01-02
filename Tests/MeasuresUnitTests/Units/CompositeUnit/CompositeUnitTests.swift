@@ -34,8 +34,8 @@ internal struct CompositeUnitTests {
         #expect(unit.factors.map { $0.unit.symbol } == symbols)
         #expect(unit.factors.map { $0.exponent } == exponents)
         #expect(unit.dimension == dimension)
-        #expect(unit.coefficient == 1)
-        #expect(unit.constant == 0)
+        #expect(unit.scale.coefficient.evaluated(as: Double.self) == 1)
+        #expect(unit.scale.constant.evaluated(as: Double.self) == 0)
         #expect(unit.symbol == symbol)
     }
 
@@ -71,7 +71,7 @@ internal struct CompositeUnitTests {
     ) {
         let unit: CompositeUnit = lhs * rhs
         #expect(unit.factors == factors)
-        #expect(unit.coefficient == coefficient)
+        #expect(unit.scale.coefficient.evaluated(as: Double.self) == coefficient)
         #expect(unit.dimension == dimension)
         #expect(unit.symbol == symbol)
     }
@@ -108,7 +108,7 @@ internal struct CompositeUnitTests {
     ) {
         let unit: CompositeUnit = lhs / rhs
         #expect(unit.factors == factors)
-        #expect(unit.coefficient == coefficient)
+        #expect(unit.scale.coefficient.evaluated(as: Double.self) == coefficient)
         #expect(unit.dimension == dimension)
         #expect(unit.symbol == symbol)
     }
@@ -129,11 +129,11 @@ internal struct CompositeUnitTests {
         dimension: Dimension,
         symbol: String
     ) {
-        let length: Length = .init(coefficient: 2, symbol: "w")
+        let length: Length = .init(scale: Scale(coefficient: 2), symbol: "w")
         let source: CompositeUnit = .init(length) / .init(Time.second)
         let unit: CompositeUnit = source ** exponent
         #expect(unit.factors.map { $0.exponent } == exponents)
-        #expect(unit.coefficient == coefficient)
+        #expect(unit.scale.coefficient.evaluated(as: Double.self) == coefficient)
         #expect(unit.dimension == dimension)
         #expect(unit.symbol == symbol)
     }
